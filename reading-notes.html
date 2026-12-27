@@ -1,0 +1,5154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>拾句 · 我的读书笔记</title>
+  <style>
+    :root {
+      --bg: #f4f6f2;
+      --surface: #ffffff;
+      --surface-soft: #f8faf7;
+      --surface-warm: #fbfaf5;
+      --ink: #1f2d27;
+      --ink-soft: #4f5f57;
+      --muted: #7b8981;
+      --line: #e3e9e4;
+      --line-strong: #d3ded6;
+      --accent: #2f6b52;
+      --accent-dark: #24553f;
+      --accent-soft: #e9f3ed;
+      --accent-soft-hover: #dcebe2;
+      --amber: #c58b2a;
+      --amber-soft: #fcf3dc;
+      --danger: #b44c44;
+      --danger-soft: #fbecea;
+      --shadow: 0 8px 28px rgba(33, 55, 43, 0.05), 0 1px 3px rgba(33, 55, 43, 0.03);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      --font-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 8% 0%, rgba(186, 219, 196, 0.28), transparent 30rem),
+        radial-gradient(circle at 95% 8%, rgba(240, 218, 165, 0.18), transparent 26rem),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: 0.55; }
+
+    button:focus-visible, textarea:focus-visible, input:focus-visible {
+      outline: 3px solid rgba(47, 107, 82, 0.2);
+      outline-offset: 2px;
+    }
+
+    .page-shell {
+      width: min(1360px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 28px 0 64px;
+      display: grid;
+      grid-template-columns: 200px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    .app-main { min-width: 0; }
+
+    .sidebar {
+      position: sticky;
+      top: 28px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 20px 14px 14px;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 0 8px 18px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .sidebar-logo {
+      width: 40px;
+      height: 40px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(47, 107, 82, 0.2);
+    }
+
+    .sidebar-logo svg { width: 22px; height: 22px; }
+    .sidebar-app-name { font-size: 19px; font-weight: 750; letter-spacing: 0.04em; line-height: 1.2; color: var(--ink); }
+    .sidebar-app-sub { margin-top: 3px; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: var(--accent); }
+
+    .side-nav { display: grid; gap: 6px; }
+
+    .nav-btn {
+      width: 100%;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--ink-soft);
+      font-size: 14.5px;
+      font-weight: 650;
+      text-align: left;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .nav-btn svg { width: 18px; height: 18px; flex: 0 0 auto; }
+    .nav-btn:hover { background: var(--surface-soft); color: var(--accent); }
+
+    .nav-btn.active,
+    .nav-btn.active:hover {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    .sidebar-foot {
+      margin: 16px 8px 2px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11.5px;
+      line-height: 1.5;
+    }
+
+    [data-view][hidden] { display: none !important; }
+
+    .topbar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+    }
+
+    .brand-mark svg { width: 20px; height: 20px; }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(26px, 4vw, 34px);
+      line-height: 1.25;
+      letter-spacing: -0.03em;
+      font-weight: 750;
+    }
+
+    .subtitle {
+      margin: 9px 0 0;
+      color: var(--ink-soft);
+      font-size: 14px;
+    }
+
+    .storage-status {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 15px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      box-shadow: 0 2px 10px rgba(33, 55, 43, 0.03);
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #3f916b;
+      box-shadow: 0 0 0 4px rgba(63, 145, 107, 0.13);
+    }
+
+    .storage-status.error .status-dot {
+      background: var(--danger);
+      box-shadow: 0 0 0 4px rgba(180, 76, 68, 0.14);
+    }
+
+    .storage-title { display: block; font-size: 12.5px; font-weight: 650; line-height: 1.35; }
+    .storage-sub { display: block; color: var(--muted); font-size: 11.5px; line-height: 1.4; margin-top: 2px; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 20px 22px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-heading {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .panel-title-wrap h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.35;
+    }
+
+    .panel-title-wrap p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .count-pill {
+      flex: 0 0 auto;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      color: var(--ink-soft);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .panel-body { padding: 18px 22px 22px; }
+
+    .paste-box {
+      padding: 15px;
+      margin-bottom: 20px;
+      background: var(--surface-soft);
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius-md);
+    }
+
+    .demo-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      background: var(--accent-soft);
+      border: 1px solid #cfe4d6;
+      border-radius: var(--radius-md);
+      color: var(--accent-dark);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .demo-banner[hidden] { display: none; }
+
+    .demo-banner-close {
+      flex: 0 0 auto;
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--accent);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .demo-banner-close:hover { background: rgba(47, 107, 82, 0.12); }
+
+    .write-header-tools {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .data-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .data-tools .btn-sm { min-height: 36px; }
+
+    @media (max-width: 760px) {
+      #writeView .panel-header { flex-wrap: wrap; align-items: flex-start; }
+      .write-header-tools { width: 100%; justify-content: flex-start; }
+      .write-header-tools .data-tools { width: 100%; }
+      .data-tools .btn-sm { min-height: 38px; }
+    }
+
+    @media (max-width: 600px) {
+      .data-tools .btn-sm { flex: 1 1 calc(50% - 4px); }
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .field-label span:last-child {
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 400;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      resize: vertical;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      color: var(--ink);
+      padding: 11px 12px;
+      font-size: 14px;
+      line-height: 1.7;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    textarea::placeholder { color: #9aa69f; }
+
+    textarea:focus {
+      border-color: var(--accent);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(47, 107, 82, 0.1);
+    }
+
+    .paste-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .helper-text {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 11.5px;
+      line-height: 1.5;
+    }
+
+    .btn {
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 650;
+      line-height: 1.2;
+      white-space: nowrap;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.1s ease;
+    }
+
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn svg { width: 15px; height: 15px; flex: 0 0 auto; }
+
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-dark); }
+
+    .btn-secondary { background: #fff; color: var(--ink-soft); border-color: var(--line-strong); }
+    .btn-secondary:hover { background: var(--surface-soft); border-color: #b9cbbf; color: var(--ink); }
+
+    .btn-ghost { background: transparent; color: var(--accent); border-color: transparent; }
+    .btn-ghost:hover { background: var(--accent-soft); }
+
+    .btn-ghost-muted { background: transparent; color: var(--ink-soft); border-color: transparent; }
+    .btn-ghost-muted:hover { background: #eef2ef; }
+
+    .btn-sm { min-height: 34px; padding: 6px 11px; font-size: 12.5px; }
+
+    .pending-list { display: grid; gap: 14px; }
+
+    .pending-card {
+      position: relative;
+      padding: 16px 17px 15px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface-warm);
+      scroll-margin-top: 20px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .pending-card.flash, .note-row.flash {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(47, 107, 82, 0.11);
+    }
+
+    .pending-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 11px;
+    }
+
+    .pending-top-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pending-meta {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .card-seq {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .card-seq-num {
+      display: inline-grid;
+      place-items: center;
+      min-width: 26px;
+      height: 23px;
+      padding: 0 6px;
+      border-radius: 6px;
+      background: var(--amber-soft);
+      color: #966716;
+      font-size: 11.5px;
+    }
+
+    .text-fold-btn {
+      min-height: 38px;
+      margin-left: -8px;
+      padding: 5px 8px;
+      color: var(--accent);
+      font-size: 12.5px;
+    }
+
+    .text-fold-btn:hover { background: var(--accent-soft); color: var(--accent-dark); }
+
+    blockquote {
+      margin: 0;
+      font-family: var(--font-serif);
+      overflow-wrap: anywhere;
+    }
+
+    .quote-box {
+      position: relative;
+      padding: 11px 14px 11px 16px;
+      background: rgba(255, 255, 255, 0.88);
+      border-left: 3px solid #d9b66f;
+      border-radius: 0 9px 9px 0;
+      color: #36433d;
+      font-size: 14.5px;
+      line-height: 1.8;
+      white-space: normal;
+    }
+
+    .quote-box-inner, .note-row-quote-inner {
+      display: block;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .quote-box.is-collapsed .quote-box-inner {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      max-height: calc(3 * 1.8em);
+    }
+
+    .quote-fold-btn { margin-top: 2px; }
+    .quote-editor { margin-top: 4px; }
+    .quote-editor textarea { background: #fff; font-family: var(--font-serif); }
+    .pending-note-area { margin-top: 12px; }
+    .pending-note-area .note-editor { margin-top: 0; }
+
+    .write-note-btn {
+      border-style: dashed;
+      color: var(--accent);
+    }
+    .write-note-btn:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); }
+
+    .note-row-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .note-editor { margin-top: 13px; }
+    .note-editor textarea { background: #fff; font-family: var(--font-sans); min-height: 92px; }
+
+    .note-editor-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 9px;
+    }
+
+    .saved-note {
+      margin-top: 13px;
+      padding: 12px 13px 10px;
+      background: var(--accent-soft);
+      border-radius: 10px;
+    }
+
+    .saved-note-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+      color: var(--accent);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .saved-note-label svg {
+      width: 14px;
+      height: 14px;
+      flex: 0 0 auto;
+    }
+
+    .saved-note-text {
+      margin: 0;
+      color: #284c3a;
+      font-size: 14px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .saved-note-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 7px;
+    }
+
+    .saved-time { color: #658473; font-size: 11px; }
+
+    .empty-state {
+      padding: 36px 22px;
+      text-align: center;
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+    }
+
+    .empty-icon {
+      width: 50px;
+      height: 50px;
+      margin: 0 auto 13px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .empty-icon svg { width: 25px; height: 25px; }
+
+    .empty-state h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .empty-state p {
+      max-width: 320px;
+      margin: 0 auto 15px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .notes-panel { margin-top: 0; }
+
+    .list-header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .notes-list { display: grid; gap: 18px; }
+
+    .note-group { display: grid; gap: 12px; }
+
+    .note-group-items { display: grid; gap: 12px; }
+
+    .note-group-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 15px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      color: var(--ink);
+      text-align: left;
+      font-size: 14px;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .note-group-header:hover { background: #eff6f0; border-color: var(--line-strong); }
+    .note-group-header:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .note-group-title {
+      font-size: 14px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+      min-width: 0;
+    }
+
+    .note-group-title.is-uncategorized {
+      color: var(--muted);
+      font-style: italic;
+      font-weight: 650;
+    }
+
+    .note-group-side {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+
+    .note-group-chevron { display: inline-flex; color: var(--accent); }
+    .note-group-chevron svg { width: 16px; height: 16px; }
+
+    .meta-fields { margin-bottom: 10px; }
+
+    .meta-fields-label {
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      font-weight: 650;
+      margin-bottom: 7px;
+    }
+
+    .meta-inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .meta-input {
+      display: block;
+      width: 100%;
+      min-height: 38px;
+      padding: 8px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.4;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .meta-input::placeholder { color: #9aa69f; }
+
+    .meta-input:focus {
+      border-color: var(--accent);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(47, 107, 82, 0.1);
+    }
+
+    .note-location {
+      color: var(--muted);
+      font-size: 11.5px;
+    }
+
+    .note-order-controls {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .note-order-btn {
+      min-width: 36px;
+      min-height: 36px;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      color: var(--accent);
+    }
+
+    .note-order-btn svg { width: 16px; height: 16px; }
+
+    .notes-toolbar {
+      display: grid;
+      gap: 11px;
+      margin-bottom: 18px;
+      padding: 13px 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+    }
+
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      flex: 1 1 240px;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input-icon {
+      position: absolute;
+      left: 11px;
+      display: inline-flex;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .search-input-icon svg { width: 15px; height: 15px; }
+
+    .search-input {
+      width: 100%;
+      min-height: 38px;
+      padding: 8px 36px 8px 34px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.4;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .search-input::placeholder { color: #98a59d; }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(47, 107, 82, 0.1);
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 6px;
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .search-clear-btn:hover { background: var(--accent-soft); color: var(--accent); }
+    .search-clear-btn[hidden] { display: none; }
+
+    .tag-manage-toggle {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tag-manage-toggle svg { width: 14px; height: 14px; }
+
+    .tag-filter-bar { display: grid; gap: 8px; }
+
+    .tag-filter-top {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag-filter-label {
+      font-size: 12.5px;
+      font-weight: 650;
+      color: var(--ink-soft);
+    }
+
+    .tag-filter-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .tag-clear-btn {
+      margin-left: auto;
+      padding: 3px 8px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tag-clear-btn:hover { background: var(--accent-soft); }
+    .tag-clear-btn[hidden] { display: none; }
+
+    .tag-filter-chips {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .tag-empty-tip { font-size: 12px; color: var(--muted); }
+
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 100%;
+      padding: 4px 10px;
+      border: 1px solid #c5ddcd;
+      border-radius: 999px;
+      background: #fff;
+      color: var(--accent-dark);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+
+    button.tag-chip {
+      min-height: 32px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    button.tag-chip:hover { background: var(--accent-soft); border-color: #9ec5ad; }
+
+    button.tag-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .tag-chip-count {
+      font-size: 11px;
+      font-weight: 500;
+      opacity: 0.78;
+    }
+
+    .tag-chip-name {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      white-space: normal;
+    }
+
+    .tag-chip-remove {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      margin-right: -3px;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: inherit;
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      opacity: 0.75;
+    }
+
+    .tag-chip-remove:hover { background: rgba(47, 107, 82, 0.14); opacity: 1; }
+
+    .tag-row-chips {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 9px;
+    }
+
+    .tag-manager {
+      padding: 12px 13px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      background: #fff;
+    }
+
+    .tag-manager[hidden] { display: none; }
+
+    .tag-manager-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .tag-manager-title { font-size: 13px; font-weight: 700; color: var(--ink); }
+
+    .tag-manager-desc {
+      margin: 0 0 11px;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .tag-manager-list { display: grid; gap: 7px; }
+
+    .tag-manager-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 7px 9px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--surface-soft);
+    }
+
+    .tag-manager-meta {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .tag-manager-count { font-size: 11.5px; color: var(--muted); }
+
+    .tag-manager-actions {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tag-rename-input {
+      flex: 1 1 150px;
+      min-width: 110px;
+      min-height: 34px;
+      padding: 5px 9px;
+      border: 1px solid var(--accent);
+      border-radius: 7px;
+      font-size: 13px;
+      font-family: var(--font-sans);
+    }
+
+    .tag-rename-input:focus { outline: none; box-shadow: 0 0 0 3px rgba(47, 107, 82, 0.12); }
+
+    .tag-editor-box {
+      margin-top: 12px;
+      padding-top: 11px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .tag-editor-label {
+      margin-bottom: 7px;
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      font-weight: 650;
+    }
+
+    .tag-editor-chips {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-editor-input-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag-input {
+      flex: 1 1 160px;
+      min-width: 120px;
+      min-height: 36px;
+      padding: 6px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+    }
+
+    .tag-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47, 107, 82, 0.1); }
+
+    .search-empty-wrap .btn { margin-top: 12px; }
+
+    @media (max-width: 600px) {
+      .notes-toolbar { padding: 11px 11px; }
+      .search-input-wrap { flex: 1 1 0; min-width: 0; }
+      .search-input { font-size: 16px; min-height: 40px; }
+      .tag-manage-toggle { min-height: 40px; }
+      button.tag-chip { min-height: 36px; font-size: 12.5px; }
+      .tag-filter-hint { flex-basis: 100%; }
+      .tag-editor-input-row .tag-add-btn { min-height: 38px; }
+      .tag-manager-row .btn { min-height: 36px; }
+    }
+
+    .note-row {
+      display: grid;
+      grid-template-columns: 38px minmax(0, 1fr);
+      gap: 14px;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      scroll-margin-top: 20px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .note-row-index {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .note-row-meta {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      margin-bottom: 7px;
+      color: var(--muted);
+      font-size: 11.5px;
+    }
+
+    .note-row-quote {
+      color: #38473f;
+      font-size: 14px;
+      line-height: 1.78;
+      white-space: normal;
+      margin-bottom: 2px;
+    }
+
+    .note-row-quote-inner { white-space: pre-wrap; }
+
+    .note-row-quote.is-collapsed .note-row-quote-inner {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      max-height: calc(3 * 1.78em);
+    }
+
+    .note-row-body {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+
+    .note-row-comment {
+      margin: 0;
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.72;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .note-row-empty {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .notes-list .empty-state { padding: 30px 20px; }
+
+    .pending-note {
+      margin-top: 13px;
+      padding: 11px 13px;
+      border: 1px dashed #bdd8c6;
+      border-radius: 10px;
+      background: #f3f8f4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pending-note-title {
+      display: block;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .pending-note-sub {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 11.5px;
+    }
+
+    .mind-panel { margin-top: 0; overflow: visible; }
+    .mind-panel .panel-header { align-items: flex-start; }
+
+    .mind-tree-wrap {
+      position: relative;
+      width: 100%;
+      min-width: 0;
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .mind-books { display: grid; gap: 40px; }
+
+    .mind-book {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .mind-book-header {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--surface-soft);
+      border-left: 4px solid var(--node-color, var(--accent));
+    }
+
+    .mind-book-header .node-toggle-btn { flex: 0 0 auto; }
+
+    .mind-book-title-wrap { min-width: 0; }
+
+    .mind-book-title {
+      display: inline-block;
+      max-width: 100%;
+      font-size: 16px;
+      font-weight: 750;
+      color: var(--ink);
+      cursor: text;
+      padding: 4px 6px;
+      margin-left: -6px;
+      border-radius: 6px;
+      overflow-wrap: anywhere;
+      transition: background 0.15s ease;
+    }
+
+    .mind-book-title:hover { background: var(--accent-soft); }
+
+    .mind-book-title-input {
+      flex: 1 1 160px;
+      min-width: 120px;
+      max-width: 340px;
+      font-size: 16px;
+      font-weight: 700;
+      min-height: 36px;
+      padding: 4px 8px;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      color: var(--ink);
+      background: #fff;
+    }
+
+    .mind-book-title-input:focus { outline: none; box-shadow: 0 0 0 3px rgba(47, 107, 82, 0.12); }
+    .mind-book-title-input.is-invalid { border-color: var(--danger); background: #fffafa; }
+
+    .mind-book-meta {
+      color: var(--muted);
+      font-size: 12px;
+      margin-left: auto;
+      white-space: nowrap;
+    }
+
+    .mind-book-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex: 0 0 auto;
+    }
+
+    .mind-book-canvas {
+      position: relative;
+      overflow: auto;
+      padding: 16px 14px 20px;
+      background: var(--surface-soft);
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .mind-book-stage { position: relative; }
+    .mind-book-canvas .node-card { position: absolute; border-color: #d5e3d9; }
+
+    .mind-book-empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 88px;
+      padding: 16px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .mind-connectors {
+      position: absolute;
+      left: 0;
+      top: 0;
+      display: block;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .mind-header-tools {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mind-header-btn { min-height: 36px; padding: 6px 11px; font-size: 12.5px; }
+
+    .mind-tip {
+      margin: 0 0 16px;
+      padding: 11px 14px;
+      border-radius: 11px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      line-height: 1.65;
+    }
+
+    .mind-tip strong { color: var(--accent); }
+
+    .node-card {
+      position: absolute;
+      z-index: 1;
+      padding: 8px 10px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      background: transparent;
+      box-shadow: none;
+      min-width: 0;
+      outline: none;
+      transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .node-card:hover, .node-card.is-selected {
+      background: #ffffff;
+      border-color: var(--line);
+      box-shadow: 0 2px 8px rgba(33, 55, 43, 0.04);
+    }
+
+    .node-card:hover, .node-card.is-selected, .node-card:focus-within { z-index: 20; }
+
+    .node-card.is-theme {
+      background: linear-gradient(135deg, #eef7f1, #ffffff);
+      border-color: #c9dfd0;
+      padding: 13px 15px;
+      box-shadow: 0 4px 14px rgba(33, 55, 43, 0.05);
+    }
+
+    .node-card.is-theme:hover, .node-card.is-theme.is-selected { border-color: #a8ccb6; }
+
+    .node-card.is-editing, .node-card.is-editing:hover { border-color: #9ec5ad; background: #fff; }
+
+    .node-row-main {
+      display: grid;
+      grid-template-columns: 40px minmax(0, 1fr);
+      align-items: start;
+      column-gap: 10px;
+      min-width: 0;
+    }
+
+    .node-toggle-btn {
+      width: 40px;
+      min-width: 40px;
+      min-height: 38px;
+      padding: 0;
+      font-size: 12px;
+    }
+
+    .node-toggle-btn .toggle-label { display: none; }
+    .node-toggle-btn svg { flex: 0 0 auto; width: 16px; height: 16px; }
+
+    .node-toggle-spacer {
+      display: block;
+      width: 40px;
+      height: 38px;
+    }
+
+    .node-info {
+      min-width: 0;
+    }
+
+    .node-info.has-branch-color {
+      border-left: 3px solid var(--node-color, var(--accent));
+      padding-left: 10px;
+    }
+
+    .node-title-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      min-height: 38px;
+    }
+
+    .root-tag {
+      flex: 0 0 auto;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .node-text-btn {
+      display: inline-flex;
+      align-items: center;
+      min-width: 0;
+      min-height: 38px;
+      margin-left: 0;
+      padding: 6px 8px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 650;
+      line-height: 1.5;
+      text-align: left;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .node-card.is-theme .node-text-btn { font-size: 16px; }
+    .node-text-btn:hover { background: var(--accent-soft); color: var(--accent-dark); }
+    .node-text-btn svg { width: 13px; height: 13px; margin-left: 6px; flex: 0 0 auto; color: #8da195; }
+
+    .node-input {
+      flex: 1 1 200px;
+      min-width: 140px;
+      min-height: 38px;
+      padding: 7px 10px;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .node-input.is-invalid { border-color: var(--danger); background: #fffafa; }
+
+    .node-links-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 5px;
+    }
+
+    .node-link-chip {
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border: 1px solid var(--node-color, #c5ddcd);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .node-link-chip:hover, .node-link-chip.is-open { background: var(--accent-soft); }
+    .node-link-chip svg { width: 13px; height: 13px; }
+
+    .node-link-empty { color: var(--muted); font-size: 11.5px; }
+
+
+    .node-actions {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 2px);
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: nowrap;
+      gap: 6px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.98);
+      box-shadow: 0 8px 20px rgba(26, 46, 35, 0.1);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+
+    .node-card:hover .node-actions,
+    .node-card.is-selected .node-actions,
+    .node-card:focus-within .node-actions {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .node-actions:hover {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .node-action-btn {
+      min-height: 38px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+    }
+
+    .node-action-btn svg { flex: 0 0 auto; width: 15px; height: 15px; }
+
+    .delete-node-btn { color: var(--muted); }
+    .delete-node-btn:hover:not(:disabled) { background: var(--danger-soft); color: var(--danger); }
+    .delete-node-btn:disabled { opacity: 0.45; }
+
+    .linked-summaries {
+      margin-top: 11px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      display: grid;
+      gap: 8px;
+    }
+
+    .linked-summary-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+    }
+
+    .linked-summary-meta {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--accent);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .linked-summary-quote, .linked-summary-note {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.68;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .linked-summary-quote { color: var(--ink-soft); font-family: var(--font-serif); }
+
+    .linked-summary-note {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--line-strong);
+      color: var(--ink);
+    }
+
+    .linked-summary-note.muted { color: var(--muted); }
+
+    .link-dialog {
+      width: min(620px, calc(100% - 24px));
+      max-height: 86vh;
+      padding: 0;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-lg);
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 24px 70px rgba(23, 40, 31, 0.24);
+      overflow: hidden;
+    }
+
+    .link-dialog::backdrop {
+      background: rgba(24, 39, 31, 0.38);
+      backdrop-filter: blur(2px);
+    }
+
+    .link-dialog-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 19px 20px 15px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .link-dialog-header h3 { margin: 0; font-size: 18px; line-height: 1.35; }
+    .link-dialog-sub { margin: 5px 0 0; color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
+
+    .dialog-close-btn {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      border: 0;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      color: var(--ink-soft);
+      font-size: 21px;
+      line-height: 1;
+    }
+
+    .dialog-close-btn:hover { background: #edf1ee; color: var(--ink); }
+
+    .link-dialog-body {
+      max-height: 56vh;
+      overflow-y: auto;
+      padding: 15px 20px;
+    }
+
+    .link-options { display: grid; gap: 10px; }
+
+    .link-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 12px 13px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface-soft);
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .link-option:hover { border-color: #bfd5c6; background: #f4f9f5; }
+    .link-option:has(input:checked) { border-color: #9cc5ab; background: var(--accent-soft); }
+
+    .link-option input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      margin: 2px 0 0;
+      flex: 0 0 auto;
+      accent-color: var(--accent);
+    }
+
+    .link-option-content { flex: 1; min-width: 0; }
+    .link-option-title { display: block; margin-bottom: 4px; color: var(--accent-dark); font-size: 12px; font-weight: 700; }
+
+    .link-preview-line {
+      margin: 3px 0 0;
+      color: var(--ink-soft);
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .link-preview-line.note { color: var(--ink); }
+    .link-preview-label { color: var(--muted); font-size: 12px; margin-right: 3px; }
+
+    .link-dialog-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px 20px 18px;
+      border-top: 1px solid var(--line);
+      background: #fcfdfc;
+    }
+
+    .link-selected-count { color: var(--muted); font-size: 12.5px; }
+    .link-footer-buttons { display: flex; gap: 8px; }
+    .link-footer-buttons .btn { min-height: 40px; }
+
+    .footer-note {
+      margin-top: 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(24px, env(safe-area-inset-bottom));
+      z-index: 100;
+      transform: translate(-50%, 18px);
+      max-width: calc(100vw - 32px);
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: #20332a;
+      color: #fff;
+      box-shadow: 0 10px 28px rgba(20, 35, 27, 0.22);
+      font-size: 13px;
+      line-height: 1.45;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 860px) {
+      .workspace { grid-template-columns: minmax(0, 1fr); }
+      .page-shell {
+        display: block;
+        width: calc(100% - 28px);
+        padding: 16px 0 44px;
+      }
+      .sidebar {
+        position: static;
+        padding: 7px;
+        margin-bottom: 16px;
+        border-radius: 16px;
+      }
+      .sidebar-brand, .sidebar-foot { display: none; }
+      .side-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+      .nav-btn {
+        justify-content: center;
+        min-height: 40px;
+        padding: 8px 6px;
+        font-size: 13.5px;
+        gap: 5px;
+      }
+      .nav-btn svg { width: 16px; height: 16px; }
+      .nav-btn.active, .nav-btn.active:hover {
+        background: var(--accent);
+        color: #fff;
+        box-shadow: none;
+      }
+      .nav-btn.active svg { color: #fff; }
+      .notes-panel, .mind-panel { margin-top: 0; }
+    }
+
+    @media (max-width: 600px) {
+      .page-shell {
+        width: calc(100% - 24px);
+        padding: 14px 0 44px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 14px;
+        margin-bottom: 20px;
+      }
+
+      .storage-status { padding: 8px 12px; }
+      .panel-header { padding: 16px 16px 13px; }
+      .panel-body { padding: 14px 14px 16px; }
+      .panel-title-wrap h2 { font-size: 16.5px; }
+      .panel-title-wrap p { font-size: 11.5px; }
+
+      .paste-actions .btn { flex: 1 1 auto; }
+
+      .pending-card { padding: 13px 13px 13px; }
+      .pending-card .btn { min-height: 40px; }
+      .pending-card-top { align-items: flex-start; }
+      .note-row .btn { min-height: 38px; }
+      textarea { font-size: 16px; }
+
+      .notes-panel .panel-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+      .list-header-controls { width: 100%; justify-content: flex-start; }
+      .note-row { grid-template-columns: 1fr; gap: 8px; padding: 14px; }
+      .note-row-index { width: auto; height: 23px; padding: 0 8px; border-radius: 6px; justify-self: start; }
+      .meta-inputs-grid { grid-template-columns: 1fr; }
+      .meta-input { font-size: 16px; min-height: 40px; }
+      .note-group-header { padding: 12px; min-height: 44px; }
+      .note-group-title { font-size: 13.5px; }
+      .note-row .note-order-btn { width: 38px; height: 38px; min-width: 38px; min-height: 38px; }
+      .note-row-empty .btn { min-height: 38px; }
+
+      .mind-panel .panel-header { flex-wrap: wrap; }
+      .mind-header-tools { width: 100%; justify-content: flex-start; }
+      .mind-panel .panel-body { padding: 14px 10px 16px; }
+      .mind-books { gap: 24px; }
+      .mind-book-header { padding: 10px 12px; gap: 8px; }
+      .mind-book-header .node-toggle-btn { width: 36px; min-width: 36px; min-height: 36px; }
+      .mind-book-title { font-size: 15px; }
+      .mind-book-title-input { font-size: 16px; flex-basis: 140px; min-height: 36px; }
+      .mind-book-meta { order: 3; margin-left: 0; }
+      .mind-book-actions { order: 4; margin-left: auto; gap: 4px; }
+      .mind-book-actions .node-action-btn { width: 36px; min-width: 36px; min-height: 36px; height: 36px; padding: 0; }
+      .mind-book-actions .node-action-btn .btn-label { display: none; }
+      .mind-book-actions .node-action-btn svg { width: 16px; height: 16px; }
+      .mind-book-canvas { padding: 12px 10px 14px; }
+      .node-card, .node-card.is-theme { padding: 8px; }
+      .node-card.is-theme { padding: 10px 8px; }
+      .node-row-main {
+        grid-template-columns: 36px minmax(0, 1fr);
+        align-items: start;
+        column-gap: 6px;
+        row-gap: 6px;
+      }
+      .node-toggle-btn { grid-column: 1; grid-row: 1; width: 36px; min-width: 36px; min-height: 36px; padding: 0; }
+      .node-toggle-btn .toggle-label { display: none; }
+      .node-toggle-spacer { grid-column: 1; grid-row: 1; width: 36px; height: 36px; }
+      .node-info { grid-column: 2; grid-row: 1; }
+      .node-info.has-branch-color { padding-left: 8px; }
+      .node-title-line { min-height: 36px; gap: 4px; }
+      .node-text-btn { min-height: 36px; padding: 5px 4px; font-size: 14px; }
+      .node-card.is-theme .node-text-btn { font-size: 14.5px; }
+      .node-text-btn svg { display: none; }
+      .root-tag { padding: 1px 6px; font-size: 10px; }
+      .node-links-row { margin-top: 4px; }
+      .node-info:has(.node-link-empty) .node-links-row { margin-top: 0; }
+      .node-link-empty { display: none; }
+      .node-link-chip { min-height: 36px; padding: 4px 8px; font-size: 11.5px; }
+      .node-actions {
+        position: relative;
+        top: auto;
+        right: auto;
+        z-index: 25;
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-content: flex-start;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+        flex-wrap: nowrap;
+        gap: 2px;
+        margin-top: 0;
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+      }
+      .node-action-btn { flex: 0 0 auto; width: 36px; min-width: 36px; min-height: 36px; padding: 0; }
+      .node-action-btn .btn-label { display: none; }
+      .node-action-btn svg { width: 16px; height: 16px; }
+      .node-input { font-size: 16px; min-height: 36px; min-width: 100px; }
+      .link-dialog-body { padding: 13px 13px; max-height: 52vh; }
+      .link-dialog-header { padding: 16px 14px 13px; }
+      .link-dialog-footer { padding: 12px 14px 15px; }
+      .link-footer-buttons { width: 100%; }
+      .link-footer-buttons .btn { flex: 1 1 0; min-height: 42px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="主导航">
+      <div class="sidebar-brand">
+        <div class="sidebar-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 7.5C10.5 5.7 7.6 5 3.5 5v13.5c4.1 0 7 .7 8.5 2.5 1.5-1.8 4.4-2.5 8.5-2.5V5c-4.1 0-7 .7-8.5 2.5Z"/>
+            <path d="M12 7.5V21"/>
+          </svg>
+        </div>
+        <div>
+          <div class="sidebar-app-name">拾句</div>
+          <div class="sidebar-app-sub">READING NOTES</div>
+        </div>
+      </div>
+      <nav class="side-nav" aria-label="切换视图">
+        <button type="button" class="nav-btn active" data-nav-view="write" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span>写笔记</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav-view="notes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>
+          <span>批注列表</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav-view="mind">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="2.5"/><circle cx="18.5" cy="5.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/><path d="M7.3 11l8.9-4.5M7.3 13l8.9 4.5"/></svg>
+          <span>思维导图</span>
+        </button>
+      </nav>
+      <p class="sidebar-foot">原文、批注与导图均保存在当前浏览器本地。</p>
+    </aside>
+
+    <div class="app-main">
+    <header class="topbar">
+      <div>
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 7.5C10.5 5.7 7.6 5 3.5 5v13.5c4.1 0 7 .7 8.5 2.5 1.5-1.8 4.4-2.5 8.5-2.5V5c-4.1 0-7 .7-8.5 2.5Z"/>
+            <path d="M12 7.5V21"/>
+          </svg>
+          READING NOTES
+        </div>
+        <h1>我的读书笔记</h1>
+        <p class="subtitle">摘下有感触的原句，慢慢写下自己的理解与问题。</p>
+      </div>
+      <div class="storage-status" id="storageStatus" role="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <div>
+          <span class="storage-title" id="storageTitle">仅保存在当前浏览器</span>
+          <span class="storage-sub" id="storageSub">localStorage 本地存储 · 无需登录</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="workspace" id="writeView" data-view="write">
+        <section class="panel" aria-labelledby="sourceHeading">
+          <div class="panel-header">
+            <div class="panel-heading">
+              <div class="panel-title-wrap">
+                <h2 id="sourceHeading">待批注</h2>
+                <p>粘贴原文后直接在这里写批注，写完保存到批注列表</p>
+              </div>
+            </div>
+            <div class="write-header-tools">
+              <span class="count-pill" id="pendingCount">0 条待批注</span>
+              <div class="data-tools">
+                <button type="button" class="btn btn-secondary btn-sm" id="exportJsonBtn">导出 JSON</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="importJsonBtn">导入 JSON</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="clearDataBtn">清空数据</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="restoreDemoBtn">恢复演示数据</button>
+                <input type="file" id="importJsonInput" accept=".json,application/json" hidden>
+              </div>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="demo-banner" id="demoBanner" hidden>
+              <span class="demo-banner-text">当前为演示数据，可点击「清空数据」开始自己的笔记。</span>
+              <button type="button" class="demo-banner-close" id="closeDemoBannerBtn" aria-label="关闭演示数据提示">×</button>
+            </div>
+            <form class="paste-box" id="pasteForm">
+              <label class="field-label" for="pasteInput">
+                <span>粘贴自己的原文</span>
+                <span>换行自动分段</span>
+              </label>
+              <textarea id="pasteInput" rows="3" placeholder="在这里粘贴书中的一个或多个段落……" aria-label="粘贴原文段落"></textarea>
+              <div class="paste-actions">
+                <button type="submit" class="btn btn-primary" id="appendBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                  添加待批注
+                </button>
+              </div>
+              <p class="helper-text">提示：每段原文会生成一张待批注卡片，保存批注后自动移入「批注列表」，原文也会一并保留。</p>
+            </form>
+            <div class="pending-list" id="pendingList"></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel notes-panel" id="notesView" data-view="notes" aria-labelledby="notesHeading" hidden>
+        <div class="panel-header">
+          <div class="panel-heading">
+            <div class="panel-title-wrap">
+              <h2 id="notesHeading">批注列表</h2>
+              <p>按书名分组汇总批注，可用 ↑↓ 调整组内顺序</p>
+            </div>
+          </div>
+          <div class="list-header-controls">
+            <span class="count-pill" id="noteCount">0 条批注</span>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="notes-toolbar">
+            <div class="search-row">
+              <div class="search-input-wrap">
+                <span class="search-input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+                <input type="text" class="search-input" id="noteSearchInput" placeholder="搜索原文、批注、书名、章节或标签…" aria-label="搜索批注" autocomplete="off">
+                <button type="button" class="search-clear-btn" id="clearSearchBtn" aria-label="清空搜索" title="清空搜索" hidden>×</button>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm tag-manage-toggle" id="tagManageToggleBtn" aria-expanded="false">标签管理</button>
+            </div>
+            <div class="tag-filter-bar">
+              <div class="tag-filter-top">
+                <span class="tag-filter-label">标签筛选</span>
+                <span class="tag-filter-hint" id="tagFilterHint">可多选标签，多个标签需同时满足（且关系）</span>
+                <button type="button" class="tag-clear-btn" id="clearTagFilterBtn" hidden>清除筛选</button>
+              </div>
+              <div class="tag-filter-chips" id="tagFilterChips"></div>
+            </div>
+            <div class="tag-manager" id="tagManager" hidden></div>
+          </div>
+          <div class="notes-list" id="notesList"></div>
+        </div>
+      </section>
+
+      <section class="panel mind-panel" id="mindView" data-view="mind" aria-labelledby="mindHeading" hidden>
+        <div class="panel-header">
+          <div class="panel-heading">
+            <div class="panel-title-wrap">
+              <h2 id="mindHeading">思维导图</h2>
+              <p>按「中心主题 → 章节/主题 → 关键词」手动梳理阅读结构</p>
+            </div>
+          </div>
+          <div class="mind-header-tools">
+            <button type="button" class="btn btn-primary mind-header-btn" id="addRootNodeBtn">新建书籍</button>
+            <button type="button" class="btn btn-secondary mind-header-btn" id="collapseAllNodesBtn">全部收起</button>
+            <button type="button" class="btn btn-secondary mind-header-btn" id="expandAllNodesBtn">全部展开</button>
+            <span class="count-pill" id="graphNodeCount">1 个节点</span>
+          </div>
+        </div>
+        <div class="panel-body">
+          <p class="mind-tip"><strong>完全由你手动梳理：</strong>点击节点文字可编辑（回车保存），用「添加子节点」逐层展开。节点可以折叠，也可以挂接你写过的摘录与批注；所有内容只保存在本地浏览器。</p>
+          <div class="mind-tree-wrap mind-books" id="mindTree"></div>
+        </div>
+      </section>
+
+      <p class="footer-note">所有原文、批注与导图节点均由你手动记录，只留在这台设备的当前浏览器中。</p>
+    </main>
+    </div>
+  </div>
+
+  <dialog class="link-dialog" id="linkDialog" aria-labelledby="linkDialogTitle">
+    <div class="link-dialog-header">
+      <div>
+        <h3 id="linkDialogTitle">关联批注</h3>
+        <p class="link-dialog-sub" id="linkDialogSub">选择要关联到这个节点的卡片（可多选）</p>
+      </div>
+      <button type="button" class="dialog-close-btn" id="closeLinkDialogBtn" aria-label="关闭弹窗">×</button>
+    </div>
+    <div class="link-dialog-body" id="linkDialogBody"></div>
+    <div class="link-dialog-footer">
+      <span class="link-selected-count" id="linkSelectedCount">已选 0 条</span>
+      <div class="link-footer-buttons">
+        <button type="button" class="btn btn-secondary" id="cancelLinkDialogBtn">取消</button>
+        <button type="button" class="btn btn-primary" id="saveLinkDialogBtn">保存关联</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'shiju-reading-notes:v1';
+      var STORAGE_VERSION = 2;
+
+      var icons = {
+        quote: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4v6Zm10 0h-4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4v6Z"/><path d="M4 11c0 4 2 6 5 7M14 11c0 4 2 6 5 7"/></svg>',
+        arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+        trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/></svg>',
+        edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+        check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+        pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+        plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+        link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>',
+        chevronUp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>',
+        chevronDown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
+        chevronRight: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
+        more: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>'
+      };
+
+      var state = {
+        paragraphs: [],
+        cards: [],
+        sortMode: 'quote',
+        graph: []
+      };
+
+      var editingCards = {};
+      var draftNotes = {};
+      var draftMeta = {};
+      var collapsedBookGroups = {};
+      var editingNodes = {};
+      var editingBookTitles = {};
+      var pendingFocusBookId = null;
+      var nodeDrafts = {};
+      var openNodeLinks = {};
+      var pendingFocusNodeId = null;
+      var pendingFocusSelect = true;
+      var linkDialogNodeId = null;
+      var editingQuotes = {};
+      var draftQuotes = {};
+      var pendingQuoteCollapsed = {};
+      var noteRowQuoteCollapsed = {};
+      var lastFoldWidth = window.innerWidth;
+      var foldResizeTimer = null;
+      var storageHealthy = true;
+      var toastTimer = null;
+      var currentView = 'write';
+      var selectedNodeId = null;
+      var mindMeasuredHeights = {};
+      var mindMeasureFrame = null;
+      var mindResizeFrame = null;
+      var mindResizeObserver = null;
+      var demoBannerVisible = false;
+      var noteSearchQuery = '';
+      var activeTagFilters = [];
+      var tagManagerOpen = false;
+      var editingTagName = null;
+      var editingTagDraft = '';
+      var BRANCH_PALETTE = ['#2f6b52', '#b4702a', '#4a6fa5', '#8a4f7d', '#3f7d7a', '#a05a4a'];
+
+      var pendingListEl = document.getElementById('pendingList');
+      var notesListEl = document.getElementById('notesList');
+      var pendingCountEl = document.getElementById('pendingCount');
+      var noteCountEl = document.getElementById('noteCount');
+      var pasteInputEl = document.getElementById('pasteInput');
+      var storageStatusEl = document.getElementById('storageStatus');
+      var storageTitleEl = document.getElementById('storageTitle');
+      var storageSubEl = document.getElementById('storageSub');
+      var mindTreeEl = document.getElementById('mindTree');
+      var graphNodeCountEl = document.getElementById('graphNodeCount');
+      var linkDialogEl = document.getElementById('linkDialog');
+      var linkDialogBodyEl = document.getElementById('linkDialogBody');
+      var linkDialogSubEl = document.getElementById('linkDialogSub');
+      var linkSelectedCountEl = document.getElementById('linkSelectedCount');
+      var demoBannerEl = document.getElementById('demoBanner');
+      var closeDemoBannerBtn = document.getElementById('closeDemoBannerBtn');
+      var clearDataBtn = document.getElementById('clearDataBtn');
+      var restoreDemoBtn = document.getElementById('restoreDemoBtn');
+      var exportJsonBtn = document.getElementById('exportJsonBtn');
+      var importJsonBtn = document.getElementById('importJsonBtn');
+      var importJsonInput = document.getElementById('importJsonInput');
+      var noteSearchInputEl = document.getElementById('noteSearchInput');
+      var clearSearchBtnEl = document.getElementById('clearSearchBtn');
+      var tagManageToggleBtnEl = document.getElementById('tagManageToggleBtn');
+      var tagFilterChipsEl = document.getElementById('tagFilterChips');
+      var tagFilterHintEl = document.getElementById('tagFilterHint');
+      var clearTagFilterBtnEl = document.getElementById('clearTagFilterBtn');
+      var tagManagerEl = document.getElementById('tagManager');
+
+      function makeId(prefix) {
+        return prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function buildDemoData() {
+        var now = Date.now();
+        var demoTagPresets = [
+          ['人生哲思', '经典文学'],
+          ['人生哲思', '爱与责任'],
+          ['爱与责任', '关系'],
+          ['散文', '童年记忆'],
+          ['散文', '写作手法'],
+          ['阅读方法']
+        ];
+        function makeCard(quote, note, book, chapter, page, paragraph, order) {
+          var ts = now - (5 - order) * 120000;
+          return {
+            id: makeId('c'),
+            paragraphId: '',
+            quote: quote,
+            note: note,
+            book: book,
+            chapter: chapter,
+            page: page,
+            paragraph: paragraph,
+            tags: normalizeTags(demoTagPresets[order] || []),
+            order: order,
+            createdAt: ts,
+            updatedAt: ts + 60000
+          };
+        }
+        function makeTopic(text, parentId, linkedCardIds) {
+          return {
+            id: makeId('n'),
+            parentId: parentId,
+            text: text,
+            collapsed: false,
+            linkedCardIds: linkedCardIds || []
+          };
+        }
+        function makeBook(text) {
+          return {
+            id: makeId('b'),
+            parentId: null,
+            type: 'book',
+            text: text,
+            collapsed: false,
+            linkedCardIds: []
+          };
+        }
+
+        var cards = [
+          makeCard('真正重要的东西，用眼睛是看不见的', '狐狸说的这句话让我印象很深。很多东西不能只靠外表判断，比如朋友之间的信任、家人默默的爱，都要静下心来用心去体会。', '小王子', '第二十一章', 'P48', '第 3 段', 0),
+          makeCard('你在你的玫瑰花身上耗费的时间使得你的玫瑰花变得如此重要', '玫瑰花本来很普通，但因为小王子为她浇过水、挡过风，她就变得独一无二了。想想我自己养的多肉，也是因为每天照顾才特别有感情。', '小王子', '第二十一章', 'P49', '第 5 段', 1),
+          makeCard('如果你驯养了我，我们就会彼此需要', '“驯养”原来不是把谁变成宠物，而是两个人互相走近、建立联系的过程。有了这个联系，再平凡的日子也会因为有期待而发光。', '小王子', '第九章', 'P12', '第 2 段', 2),
+          makeCard('我家的后面有一个很大的园，相传叫作百草园', '鲁迅把“很大”的园子和“相传”的称呼放在一起，画面一下子就有了年代感。读到这里我也想起外婆家后面那块长满野草的小院。', '朝花夕拾', '从百草园到三味书屋', 'P5', '第 1 段', 3),
+          makeCard('不必说碧绿的菜畦，光滑的石井栏', '“不必说”后面直接跳过铺陈，先挑最鲜亮的颜色和触感来写，菜畦是绿的、井栏是光滑的，短短十几个字就把园子写活了。', '朝花夕拾', '从百草园到三味书屋', 'P5', '第 2 段', 4),
+          makeCard('书读百遍，其义自见', '以前读书总喜欢求快求多，看完一章就急着翻下一页。其实第一遍往往只记住了故事梗概，多读几遍才能真正明白作者藏在字缝里的心思。', '', '', '', '', 5)
+        ];
+
+        var bookOne = makeBook('小王子');
+        var themeOne = makeTopic('玫瑰与狐狸', bookOne.id, [cards[0].id, cards[1].id]);
+        var themeTwo = makeTopic('驯养与责任', bookOne.id);
+        var bookTwo = makeBook('朝花夕拾');
+        var themeThree = makeTopic('童年记忆', bookTwo.id, [cards[3].id]);
+        var themeFour = makeTopic('人物印象', bookTwo.id);
+
+        var graph = [
+          bookOne,
+          themeOne,
+          makeTopic('玫瑰的骄傲', themeOne.id),
+          makeTopic('狐狸的秘密', themeOne.id),
+          makeTopic('仪式感的意义', themeOne.id),
+          themeTwo,
+          makeTopic('驯养意味着建立联系', themeTwo.id),
+          makeTopic('爱与责任同行', themeTwo.id),
+          bookTwo,
+          themeThree,
+          makeTopic('百草园里的草木虫鸟', themeThree.id),
+          makeTopic('雪地捕鸟的快乐', themeThree.id),
+          themeFour,
+          makeTopic('寿镜吾先生的方正', themeFour.id)
+        ];
+
+        return { cards: cards, graph: graph };
+      }
+
+      function createDefaultGraph() {
+        return [{
+          id: makeId('b'),
+          parentId: null,
+          type: 'book',
+          text: '未分类',
+          collapsed: false,
+          linkedCardIds: []
+        }];
+      }
+
+      function normalizeGraph(rawGraph) {
+        if (!Array.isArray(rawGraph) || !rawGraph.length) return createDefaultGraph();
+
+        var seenIds = {};
+        var nodes = [];
+        rawGraph.forEach(function (item) {
+          if (!item || typeof item.id !== 'string' || !item.id || seenIds[item.id]) return;
+          seenIds[item.id] = true;
+          var links = [];
+          if (Array.isArray(item.linkedCardIds)) {
+            item.linkedCardIds.forEach(function (cardId) {
+              if (typeof cardId === 'string' && links.indexOf(cardId) === -1) links.push(cardId);
+            });
+          }
+          var node = {
+            id: item.id,
+            parentId: typeof item.parentId === 'string' && item.parentId ? item.parentId : null,
+            text: typeof item.text === 'string' && item.text.trim() ? item.text.trim() : '未命名节点',
+            collapsed: Boolean(item.collapsed),
+            linkedCardIds: links
+          };
+          if (item.type === 'book') node.type = 'book';
+          nodes.push(node);
+        });
+
+        if (!nodes.length) return createDefaultGraph();
+
+        function makeBook() {
+          return { id: makeId('b'), parentId: null, type: 'book', text: '未分类', collapsed: false, linkedCardIds: [] };
+        }
+
+        var hasBookRoot = nodes.some(function (node) { return node.type === 'book' && node.parentId === null; });
+        if (!hasBookRoot) {
+          var defaultBook = makeBook();
+          nodes.forEach(function (node) {
+            if (node.type !== 'book' && node.parentId === null) node.parentId = defaultBook.id;
+          });
+          nodes.unshift(defaultBook);
+        }
+
+        // 书节点的 parentId 必须为 null
+        nodes.forEach(function (node) {
+          if (node.type === 'book') node.parentId = null;
+        });
+
+        var books = nodes.filter(function (node) { return node.type === 'book'; });
+        if (!books.length) {
+          var fallbackBook = makeBook();
+          nodes.unshift(fallbackBook);
+          books = [fallbackBook];
+        }
+        var firstBook = books[0];
+
+        var byId = {};
+        nodes.forEach(function (node) { byId[node.id] = node; });
+        nodes.forEach(function (node) {
+          if (node.type === 'book') return;
+          if (node.parentId === node.id || node.parentId === null || !byId[node.parentId]) {
+            node.parentId = firstBook.id;
+          }
+        });
+
+        var roots = [];
+        var reachable = {};
+        var queue = [];
+        nodes.forEach(function (node) {
+          if (node.parentId === null && node.type === 'book') {
+            roots.push(node);
+            reachable[node.id] = true;
+            queue.push(node);
+          }
+        });
+        while (queue.length) {
+          var current = queue.shift();
+          nodes.forEach(function (candidate) {
+            if (candidate.parentId === current.id && !reachable[candidate.id]) {
+              reachable[candidate.id] = true;
+              queue.push(candidate);
+            }
+          });
+        }
+
+        var ordered = roots.slice();
+        nodes.forEach(function (node) {
+          if (node.parentId !== null && reachable[node.id]) ordered.push(node);
+        });
+        return ordered;
+      }
+
+      function persist(showFeedback) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            version: STORAGE_VERSION,
+            paragraphs: [],
+            cards: state.cards,
+            sortMode: state.sortMode,
+            graph: state.graph,
+            demoSeeded: true
+          }));
+          if (!storageHealthy) {
+            storageHealthy = true;
+            storageStatusEl.classList.remove('error');
+          }
+          storageTitleEl.textContent = '已保存到当前浏览器';
+          storageSubEl.textContent = '刚刚自动保存 · 刷新不会丢失';
+          return true;
+        } catch (err) {
+          storageHealthy = false;
+          storageStatusEl.classList.add('error');
+          storageTitleEl.textContent = '本地保存失败';
+          storageSubEl.textContent = '请检查浏览器是否禁用了本地存储';
+          if (showFeedback) showToast('保存失败：浏览器本地存储不可用');
+          return false;
+        }
+      }
+
+      function load() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            var demo = buildDemoData();
+            state.paragraphs = [];
+            state.cards = demo.cards;
+            state.graph = demo.graph;
+            demoBannerVisible = true;
+            persist(false);
+            storageTitleEl.textContent = '仅保存在当前浏览器';
+            storageSubEl.textContent = 'localStorage 本地存储 · 无需登录';
+            showToast('已载入演示数据，可清空后开始自己的笔记');
+          } else {
+            var parsed = JSON.parse(raw);
+            state.paragraphs = [];
+            if (parsed && parsed.version === STORAGE_VERSION) {
+              state.cards = Array.isArray(parsed.cards) ? parsed.cards : [];
+              state.graph = Array.isArray(parsed.graph) ? parsed.graph : [];
+              state.sortMode = typeof parsed.sortMode === 'string' ? parsed.sortMode : state.sortMode;
+              demoBannerVisible = false;
+            } else {
+              var migrated = migrateLegacyData(parsed || {});
+              state.cards = migrated.cards;
+              state.graph = migrated.graph;
+              state.sortMode = migrated.sortMode;
+              demoBannerVisible = false;
+              persist(false);
+            }
+          }
+        } catch (err) {
+          var fallbackDemo = buildDemoData();
+          state.paragraphs = [];
+          state.cards = fallbackDemo.cards;
+          state.graph = fallbackDemo.graph;
+          demoBannerVisible = true;
+          showToast('读取本地记录时遇到问题，已载入演示数据');
+        }
+
+        state.cards.forEach(function (card) {
+          getCardTags(card);
+          editingCards[card.id] = false;
+          draftNotes[card.id] = card.note;
+        });
+        renderDemoBanner();
+      }
+
+      function migrateLegacyData(parsed) {
+        var cards = Array.isArray(parsed.cards)
+          ? parsed.cards.filter(function (c) { return c && c.id && typeof c.quote === 'string'; }).map(function (c, index) {
+              return {
+                id: c.id,
+                paragraphId: typeof c.paragraphId === 'string' ? c.paragraphId : '',
+                quote: c.quote,
+                note: typeof c.note === 'string' ? c.note : '',
+                book: typeof c.book === 'string' ? c.book : '',
+                chapter: typeof c.chapter === 'string' ? c.chapter : '',
+                page: typeof c.page === 'string' ? c.page : '',
+                paragraph: typeof c.paragraph === 'string' ? c.paragraph : '',
+                tags: normalizeTags(c.tags),
+                order: (typeof c.order === 'number' && isFinite(c.order)) ? c.order : index,
+                createdAt: Number(c.createdAt) || Date.now(),
+                updatedAt: Number(c.updatedAt) || Number(c.createdAt) || Date.now()
+              };
+            })
+          : [];
+
+        var legacyParagraphs = Array.isArray(parsed.paragraphs)
+          ? parsed.paragraphs.filter(function (p) { return p && p.id && typeof p.text === 'string'; })
+          : [];
+        if (legacyParagraphs.length) {
+          legacyParagraphs.forEach(function (paragraph) {
+            var hasCard = cards.some(function (card) { return card.paragraphId === paragraph.id; });
+            if (!hasCard) {
+              var now = Date.now();
+              cards.push({
+                id: makeId('c'),
+                paragraphId: paragraph.id,
+                quote: paragraph.text,
+                note: '',
+                book: '',
+                chapter: '',
+                page: '',
+                paragraph: '',
+                tags: [],
+                order: cards.length,
+                createdAt: now,
+                updatedAt: now
+              });
+            }
+          });
+
+          // 迁移后按 paragraphs 原顺序排列，没有对应 paragraphId 的旧卡片排在后面按 createdAt 排列。
+          var orderedCards = [];
+          var placedIds = {};
+          legacyParagraphs.forEach(function (paragraph) {
+            cards.forEach(function (card) {
+              if (!placedIds[card.id] && card.paragraphId === paragraph.id) {
+                orderedCards.push(card);
+                placedIds[card.id] = true;
+              }
+            });
+          });
+          var restCards = [];
+          cards.forEach(function (card) {
+            if (!placedIds[card.id]) restCards.push(card);
+          });
+          restCards.sort(function (a, b) { return a.createdAt - b.createdAt; });
+          cards = orderedCards.concat(restCards);
+        }
+
+        var graph = normalizeGraph(parsed.graph);
+        return {
+          cards: cards,
+          graph: graph,
+          sortMode: typeof parsed.sortMode === 'string' ? parsed.sortMode : 'quote'
+        };
+      }
+
+      function renderDemoBanner() {
+        demoBannerEl.hidden = !demoBannerVisible;
+      }
+
+      function splitParagraphs(rawText) {
+        return rawText
+          .replace(/\r\n?/g, '\n')
+          .split(/\n+/)
+          .map(function (part) { return part.trim(); })
+          .filter(function (part) { return part.length > 0; });
+      }
+
+      function formatTime(ts) {
+        var d = new Date(ts);
+        var pad = function (n) { return String(n).padStart(2, '0'); };
+        return pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      }
+
+      function showToast(message) {
+        var toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.add('show');
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(function () {
+          toast.classList.remove('show');
+        }, 2600);
+      }
+
+      function clearNode(node) {
+        while (node.firstChild) node.removeChild(node.firstChild);
+      }
+
+      function el(tag, className, text) {
+        var node = document.createElement(tag);
+        if (className) node.className = className;
+        if (typeof text === 'string') node.textContent = text;
+        return node;
+      }
+
+      function iconSpan(svgMarkup) {
+        var span = document.createElement('span');
+        span.style.display = 'inline-flex';
+        span.innerHTML = svgMarkup;
+        return span.firstChild;
+      }
+
+      function makeButton(label, className, iconMarkup) {
+        var btn = el('button', 'btn ' + className);
+        btn.type = 'button';
+        if (iconMarkup) btn.appendChild(iconSpan(iconMarkup));
+        btn.appendChild(document.createTextNode(label));
+        return btn;
+      }
+
+      function wrapButtonTextLabel(btn) {
+        for (var i = 0; i < btn.childNodes.length; i++) {
+          var child = btn.childNodes[i];
+          if (child.nodeType === 3) {
+            var span = el('span', 'btn-label', child.nodeValue);
+            btn.replaceChild(span, child);
+            break;
+          }
+        }
+        return btn;
+      }
+
+      function exceedsThreeLines(innerEl) {
+        var style = window.getComputedStyle(innerEl);
+        var lineHeight = parseFloat(style.lineHeight);
+        if (!lineHeight || isNaN(lineHeight)) lineHeight = (parseFloat(style.fontSize) || 15) * 1.8;
+        return innerEl.scrollHeight > lineHeight * 3 + 2;
+      }
+
+      function attachTextFold(textEl, innerEl, button, initialCollapsed, onChange) {
+        var collapsed = Boolean(initialCollapsed);
+        function update() {
+          textEl.classList.remove('is-collapsed');
+          if (!textEl.getClientRects().length) {
+            textEl.classList.toggle('is-collapsed', collapsed);
+            button.style.display = 'inline-flex';
+            button.removeAttribute('aria-hidden');
+            button.textContent = collapsed ? '展开全文' : '收起';
+            button.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            return;
+          }
+          var overflows = exceedsThreeLines(innerEl);
+          textEl.classList.toggle('is-collapsed', overflows && collapsed);
+          if (!overflows) {
+            button.style.display = 'none';
+            button.setAttribute('aria-hidden', 'true');
+          } else {
+            button.style.display = 'inline-flex';
+            button.removeAttribute('aria-hidden');
+            button.textContent = collapsed ? '展开全文' : '收起';
+            button.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+          }
+        }
+        button.addEventListener('click', function () {
+          collapsed = !collapsed;
+          if (onChange) onChange(collapsed);
+          update();
+        });
+        update();
+      }
+
+      function findCardById(cardId) {
+        for (var i = 0; i < state.cards.length; i++) {
+          if (state.cards[i].id === cardId) return state.cards[i];
+        }
+        return null;
+      }
+
+      function createEmptyState(title, description, buttonLabel, onClick) {
+        var box = el('div', 'empty-state');
+        var icon = el('div', 'empty-icon');
+        icon.appendChild(iconSpan(icons.pen));
+        box.appendChild(icon);
+        box.appendChild(el('h3', '', title));
+        if (description) box.appendChild(el('p', '', description));
+        if (buttonLabel && onClick) {
+          var btn = makeButton(buttonLabel, 'btn-primary', icons.pen);
+          btn.addEventListener('click', onClick);
+          box.appendChild(btn);
+        }
+        return box;
+      }
+
+      function scrollToCard(cardId, focusNote, flash) {
+        var card = findCardById(cardId);
+        var targetView = card && card.note.trim() ? 'notes' : 'write';
+        if (currentView !== targetView) switchView(targetView, false);
+        window.setTimeout(function () {
+          var cardEl = document.querySelector('[data-view]:not([hidden]) [data-card-id="' + cardId + '"]');
+          if (!cardEl) return;
+          cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (flash) {
+            cardEl.classList.add('flash');
+            window.setTimeout(function () { cardEl.classList.remove('flash'); }, 1200);
+          }
+          if (focusNote) {
+            var textarea = cardEl.querySelector('.note-editor textarea');
+            if (textarea) textarea.focus({ preventScroll: true });
+          }
+        }, 60);
+      }
+
+      function saveCardNote(cardId) {
+        var value = Object.prototype.hasOwnProperty.call(draftNotes, cardId) ? draftNotes[cardId] : '';
+        var note = value.trim();
+        if (!note) {
+          showToast('先写一点批注内容再保存吧');
+          var cardEl = document.querySelector('[data-view]:not([hidden]) [data-card-id="' + cardId + '"]');
+          if (cardEl) {
+            var ta = cardEl.querySelector('.note-editor textarea');
+            if (ta) ta.focus();
+          }
+          return;
+        }
+        for (var i = 0; i < state.cards.length; i++) {
+          if (state.cards[i].id === cardId) {
+            state.cards[i].note = note;
+            state.cards[i].updatedAt = Date.now();
+            var meta = draftMeta[cardId];
+            if (meta) {
+              state.cards[i].book = (meta.book || '').trim();
+              state.cards[i].chapter = (meta.chapter || '').trim();
+              state.cards[i].page = (meta.page || '').trim();
+              state.cards[i].paragraph = (meta.paragraph || '').trim();
+            }
+            collapsedBookGroups[bookGroupKey(state.cards[i])] = false;
+            draftNotes[cardId] = note;
+            break;
+          }
+        }
+        editingCards[cardId] = false;
+        delete draftMeta[cardId];
+        persist(true);
+        renderAll();
+        showToast('批注已保存');
+      }
+
+      function initDraftMeta(card) {
+        draftMeta[card.id] = {
+          book: card.book || '',
+          chapter: card.chapter || '',
+          page: card.page || '',
+          paragraph: card.paragraph || ''
+        };
+      }
+
+      function startEditCard(cardId) {
+        var card = findCardById(cardId);
+        if (!card) return;
+        draftNotes[cardId] = card.note;
+        initDraftMeta(card);
+        editingCards[cardId] = true;
+        renderAll();
+        scrollToCard(cardId, true, false);
+      }
+
+      function saveCardQuote(cardId) {
+        var card = findCardById(cardId);
+        if (!card) return;
+        var value = Object.prototype.hasOwnProperty.call(draftQuotes, cardId) ? draftQuotes[cardId] : card.quote;
+        var quote = value.trim();
+        if (!quote) {
+          showToast('原文内容不能为空');
+          var cardEl = document.querySelector('[data-view]:not([hidden]) [data-card-id="' + cardId + '"]');
+          if (cardEl) {
+            var ta = cardEl.querySelector('.quote-editor textarea');
+            if (ta) ta.focus();
+          }
+          return;
+        }
+        card.quote = quote;
+        card.updatedAt = Date.now();
+        editingQuotes[cardId] = false;
+        delete draftQuotes[cardId];
+        persist(true);
+        renderAll();
+        showToast('原文已更新');
+      }
+
+      function deleteCard(cardId) {
+        var card = findCardById(cardId);
+        if (!card) return;
+        if (!window.confirm('确定删除这张卡片吗？删除后原文和批注都会删除。')) return;
+
+        state.cards = state.cards.filter(function (item) { return item.id !== cardId; });
+        state.graph.forEach(function (node) {
+          node.linkedCardIds = node.linkedCardIds.filter(function (linkedId) { return linkedId !== cardId; });
+        });
+        delete editingCards[cardId];
+        delete draftNotes[cardId];
+        delete draftMeta[cardId];
+        delete editingQuotes[cardId];
+        delete draftQuotes[cardId];
+        delete pendingQuoteCollapsed[cardId];
+        delete noteRowQuoteCollapsed[cardId];
+        persist(true);
+        renderAll();
+        showToast('已删除卡片，相关节点的关联也已同步更新');
+      }
+
+      function appendQuoteWithFold(container, quoteText, foldMap, cardId, boxClass, innerClass) {
+        var quoteBox = el('blockquote', boxClass);
+        var inner = el('span', innerClass, quoteText);
+        quoteBox.appendChild(inner);
+        container.appendChild(quoteBox);
+
+        var foldBtn = makeButton('展开全文', 'btn-ghost text-fold-btn quote-fold-btn');
+        container.appendChild(foldBtn);
+        var defaultCollapsed = Object.prototype.hasOwnProperty.call(foldMap, cardId)
+          ? foldMap[cardId]
+          : true;
+        attachTextFold(quoteBox, inner, foldBtn, defaultCollapsed, function (nextCollapsed) {
+          foldMap[cardId] = nextCollapsed;
+        });
+      }
+
+      function buildNoteEditor(card, secondaryLabel, onSecondary) {
+        var editor = el('div', 'note-editor');
+        var label = el('label', 'field-label');
+        label.htmlFor = 'note-' + card.id;
+        label.appendChild(el('span', '', '我的批注'));
+        label.appendChild(el('span', '', '写自己的理解、联想或疑问'));
+        editor.appendChild(label);
+
+        if (!draftMeta[card.id]) initDraftMeta(card);
+        var metaDraft = draftMeta[card.id];
+        var metaBox = el('div', 'meta-fields');
+        metaBox.appendChild(el('div', 'meta-fields-label', '位置信息（选填）'));
+        var metaGrid = el('div', 'meta-inputs-grid');
+        var metaFields = [
+          { key: 'book', label: '书名', placeholder: '书名，如：小王子' },
+          { key: 'chapter', label: '章节', placeholder: '章节，如：第一章' },
+          { key: 'page', label: '页面/页码', placeholder: '页面/页码，如：P12' },
+          { key: 'paragraph', label: '段落', placeholder: '段落，如：第 3 段' }
+        ];
+        metaFields.forEach(function (field) {
+          var input = el('input', 'meta-input');
+          input.type = 'text';
+          input.classList.add('meta-input-' + field.key);
+          input.placeholder = field.placeholder;
+          input.setAttribute('aria-label', field.label);
+          input.value = metaDraft[field.key] || '';
+          input.addEventListener('input', (function (id, key) {
+            return function (event) {
+              if (!draftMeta[id]) return;
+              draftMeta[id][key] = event.target.value;
+            };
+          })(card.id, field.key));
+          metaGrid.appendChild(input);
+        });
+        metaBox.appendChild(metaGrid);
+        editor.appendChild(metaBox);
+
+        var textarea = el('textarea');
+        textarea.id = 'note-' + card.id;
+        textarea.rows = 3;
+        textarea.placeholder = '读到这里，我想到了……';
+        textarea.value = Object.prototype.hasOwnProperty.call(draftNotes, card.id) ? draftNotes[card.id] : card.note;
+        textarea.addEventListener('input', (function (id) {
+          return function (event) { draftNotes[id] = event.target.value; };
+        })(card.id));
+        textarea.addEventListener('keydown', (function (id) {
+          return function (event) {
+            if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+              event.preventDefault();
+              saveCardNote(id);
+            }
+          };
+        })(card.id));
+        editor.appendChild(textarea);
+        editor.appendChild(buildTagEditorSection(card));
+
+        var actions = el('div', 'note-editor-actions');
+        var secondaryBtn = makeButton(secondaryLabel, 'btn-ghost-muted btn-sm');
+        secondaryBtn.addEventListener('click', function () { onSecondary(card.id); });
+        actions.appendChild(secondaryBtn);
+
+        var saveLabel = card.note.trim() ? '保存修改' : '保存批注';
+        var saveBtn = makeButton(saveLabel, 'btn-primary btn-sm', icons.check);
+        saveBtn.addEventListener('click', (function (id) {
+          return function () { saveCardNote(id); };
+        })(card.id));
+        actions.appendChild(saveBtn);
+        editor.appendChild(actions);
+        return editor;
+      }
+
+      function renderPendingList() {
+        clearNode(pendingListEl);
+        var pendingCards = state.cards.filter(function (card) { return !card.note.trim(); });
+        pendingCountEl.textContent = pendingCards.length + ' 条待批注';
+
+        if (!pendingCards.length) {
+          pendingListEl.appendChild(createEmptyState(
+            '没有待批注，粘贴原文开始吧',
+            '在上方粘贴原文并点击「添加待批注」，每个段落都会生成一张待批注卡片。',
+            '',
+            null
+          ));
+          return;
+        }
+
+        pendingCards.forEach(function (card, index) {
+          var cardEl = el('article', 'pending-card');
+          cardEl.dataset.cardId = card.id;
+          pendingListEl.appendChild(cardEl);
+
+          var top = el('div', 'pending-card-top');
+          var meta = el('div', 'pending-meta');
+          var seq = el('span', 'card-seq');
+          seq.appendChild(el('span', 'card-seq-num', '#' + (index + 1)));
+          meta.appendChild(seq);
+          meta.appendChild(el('span', '', '创建于 ' + formatTime(card.createdAt)));
+          top.appendChild(meta);
+
+          var topActions = el('div', 'pending-top-actions');
+          var editQuoteBtn = makeButton('编辑原文', 'btn-ghost btn-sm', icons.edit);
+          editQuoteBtn.addEventListener('click', (function (id, quote) {
+            return function () {
+              if (editingQuotes[id]) {
+                editingQuotes[id] = false;
+                delete draftQuotes[id];
+              } else {
+                editingQuotes[id] = true;
+                draftQuotes[id] = quote;
+              }
+              renderAll();
+            };
+          })(card.id, card.quote));
+          topActions.appendChild(editQuoteBtn);
+
+          var deleteBtn = makeButton('删除', 'btn-ghost-muted btn-sm', icons.trash);
+          deleteBtn.addEventListener('click', (function (id) {
+            return function () { deleteCard(id); };
+          })(card.id));
+          topActions.appendChild(deleteBtn);
+          top.appendChild(topActions);
+          cardEl.appendChild(top);
+
+          if (editingQuotes[card.id]) {
+            var quoteEditor = el('div', 'quote-editor');
+            var quoteLabel = el('label', 'field-label');
+            quoteLabel.htmlFor = 'quote-' + card.id;
+            quoteLabel.appendChild(el('span', '', '编辑原文'));
+            quoteEditor.appendChild(quoteLabel);
+
+            var quoteTextarea = el('textarea');
+            quoteTextarea.id = 'quote-' + card.id;
+            quoteTextarea.rows = 4;
+            quoteTextarea.value = Object.prototype.hasOwnProperty.call(draftQuotes, card.id) ? draftQuotes[card.id] : card.quote;
+            quoteTextarea.addEventListener('input', (function (id) {
+              return function (event) { draftQuotes[id] = event.target.value; };
+            })(card.id));
+            quoteTextarea.addEventListener('keydown', (function (id) {
+              return function (event) {
+                if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+                  event.preventDefault();
+                  saveCardQuote(id);
+                }
+              };
+            })(card.id));
+            quoteEditor.appendChild(quoteTextarea);
+
+            var quoteActions = el('div', 'note-editor-actions');
+            var cancelQuoteBtn = makeButton('取消', 'btn-ghost-muted btn-sm');
+            cancelQuoteBtn.addEventListener('click', (function (id) {
+              return function () {
+                editingQuotes[id] = false;
+                delete draftQuotes[id];
+                renderAll();
+              };
+            })(card.id));
+            quoteActions.appendChild(cancelQuoteBtn);
+
+            var saveQuoteBtn = makeButton('保存原文', 'btn-primary btn-sm', icons.check);
+            saveQuoteBtn.addEventListener('click', (function (id) {
+              return function () { saveCardQuote(id); };
+            })(card.id));
+            quoteActions.appendChild(saveQuoteBtn);
+            quoteEditor.appendChild(quoteActions);
+            cardEl.appendChild(quoteEditor);
+          } else {
+            appendQuoteWithFold(cardEl, card.quote, pendingQuoteCollapsed, card.id, 'quote-box', 'quote-box-inner');
+          }
+
+          var pendingTagBadges = el('div', 'tag-row-chips js-card-tag-badges');
+          pendingTagBadges.setAttribute('data-badges-for', card.id);
+          pendingTagBadges.setAttribute('data-clickable', '0');
+          fillReadonlyTagBadges(pendingTagBadges, getCardTags(card), false);
+          cardEl.appendChild(pendingTagBadges);
+
+          var noteArea = el('div', 'pending-note-area');
+          if (editingCards[card.id]) {
+            noteArea.appendChild(buildNoteEditor(card, '稍后批注', function (id) {
+              editingCards[id] = false;
+              draftNotes[id] = '';
+              delete draftMeta[id];
+              renderAll();
+              showToast('已收起输入框，卡片仍留在待批注列表');
+            }));
+          } else {
+            var writeNoteBtn = makeButton('写批注', 'btn-secondary btn-sm write-note-btn', icons.pen);
+            writeNoteBtn.addEventListener('click', (function (id) {
+              return function () {
+                var target = findCardById(id);
+                editingCards[id] = true;
+                draftNotes[id] = '';
+                if (target) initDraftMeta(target);
+                renderAll();
+                scrollToCard(id, true, false);
+              };
+            })(card.id));
+            noteArea.appendChild(writeNoteBtn);
+          }
+          cardEl.appendChild(noteArea);
+        });
+      }
+
+      function normalizeTagName(raw) {
+        if (typeof raw !== 'string') return '';
+        var cleaned = raw.replace(/\s+/g, ' ').trim();
+        if (Array.from(cleaned).length > 30) {
+          cleaned = Array.from(cleaned).slice(0, 30).join('').trim();
+        }
+        return cleaned;
+      }
+
+      function normalizeTags(list) {
+        if (!Array.isArray(list)) return [];
+        var seen = {};
+        var result = [];
+        list.forEach(function (item) {
+          if (typeof item !== 'string') return;
+          var name = normalizeTagName(item);
+          if (!name) return;
+          var key = name.toLowerCase();
+          if (seen[key]) return;
+          seen[key] = true;
+          result.push(name);
+        });
+        return result;
+      }
+
+      function getCardTags(card) {
+        if (!card) return [];
+        var tags = normalizeTags(card.tags);
+        card.tags = tags;
+        return tags;
+      }
+
+      function getTagStats() {
+        var counts = {};
+        state.cards.forEach(function (card) {
+          if (!card || typeof card.note !== 'string' || !card.note.trim()) return;
+          getCardTags(card).forEach(function (tag) {
+            counts[tag] = (counts[tag] || 0) + 1;
+          });
+        });
+        return Object.keys(counts).map(function (name) {
+          return { name: name, count: counts[name] };
+        }).sort(function (a, b) {
+          return (b.count - a.count) || a.name.localeCompare(b.name, 'zh-CN');
+        });
+      }
+
+      function isNotesFilterActive() {
+        return Boolean(noteSearchQuery.trim() || activeTagFilters.length);
+      }
+
+      function cardMatchesNotesFilters(card) {
+        var tags = getCardTags(card);
+        for (var i = 0; i < activeTagFilters.length; i++) {
+          if (tags.indexOf(activeTagFilters[i]) === -1) return false;
+        }
+        var query = noteSearchQuery.trim().toLowerCase();
+        if (!query) return true;
+        var fields = [card.quote, card.note, card.book, card.chapter];
+        for (var j = 0; j < fields.length; j++) {
+          var text = typeof fields[j] === 'string' ? fields[j].toLowerCase() : '';
+          if (text.indexOf(query) !== -1) return true;
+        }
+        return tags.some(function (tag) { return tag.toLowerCase().indexOf(query) !== -1; });
+      }
+
+      function renderNotesListPreservingScroll() {
+        var scrollTop = window.scrollY;
+        var scrollLeft = window.scrollX;
+        var previousMinHeight = notesListEl.style.minHeight;
+        notesListEl.style.minHeight = notesListEl.offsetHeight + 'px';
+        renderNotesList();
+        notesListEl.style.minHeight = previousMinHeight;
+        window.scrollTo({ top: scrollTop, left: scrollLeft, behavior: 'instant' });
+        window.requestAnimationFrame(function () {
+          window.scrollTo({ top: scrollTop, left: scrollLeft, behavior: 'instant' });
+        });
+      }
+
+      function expandAllNoteGroupsInMemory() {
+        Object.keys(collapsedBookGroups).forEach(function (k) { collapsedBookGroups[k] = false; });
+      }
+
+      function toggleTagFilter(tagName) {
+        var idx = activeTagFilters.indexOf(tagName);
+        if (idx >= 0) activeTagFilters.splice(idx, 1);
+        else activeTagFilters.push(tagName);
+        expandAllNoteGroupsInMemory();
+        renderTagFilterUI();
+        renderNotesListPreservingScroll();
+      }
+
+      function fillReadonlyTagBadges(container, tags, clickable) {
+        clearNode(container);
+        if (!tags.length) {
+          container.style.display = 'none';
+          return;
+        }
+        container.style.display = '';
+        tags.forEach(function (tag) {
+          var chip;
+          if (clickable) {
+            chip = el('button', 'tag-chip' + (activeTagFilters.indexOf(tag) !== -1 ? ' is-active' : ''));
+            chip.type = 'button';
+            chip.title = '按标签「' + tag + '」筛选批注';
+            chip.setAttribute('aria-label', '按标签筛选：' + tag);
+            chip.appendChild(el('span', 'tag-chip-name', tag));
+            chip.addEventListener('click', function () { toggleTagFilter(tag); });
+          } else {
+            chip = el('span', 'tag-chip');
+            chip.appendChild(el('span', 'tag-chip-name', tag));
+          }
+          container.appendChild(chip);
+        });
+      }
+
+      function refreshCardTagBadges(cardId) {
+        var containers = document.querySelectorAll('.js-card-tag-badges');
+        containers.forEach(function (container) {
+          if (container.getAttribute('data-badges-for') === cardId) {
+            fillReadonlyTagBadges(container, getCardTags(findCardById(cardId)), container.getAttribute('data-clickable') === '1');
+          }
+        });
+      }
+
+      function renderTagFilterUI() {
+        var stats = getTagStats();
+        var validNames = {};
+        stats.forEach(function (s) { validNames[s.name] = true; });
+        activeTagFilters = activeTagFilters.filter(function (name, idx) {
+          return Boolean(validNames[name]) && activeTagFilters.indexOf(name) === idx;
+        });
+
+        clearSearchBtnEl.hidden = !noteSearchQuery.length;
+        clearNode(tagFilterChipsEl);
+        if (!stats.length) {
+          tagFilterChipsEl.appendChild(el('span', 'tag-empty-tip', '暂无标签，可在批注编辑器中添加标签'));
+        } else {
+          stats.forEach(function (s) {
+            var selected = activeTagFilters.indexOf(s.name) !== -1;
+            var btn = el('button', 'tag-chip' + (selected ? ' is-active' : ''));
+            btn.type = 'button';
+            btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+            btn.setAttribute('aria-label', '标签筛选：' + s.name);
+            btn.title = selected ? '点击取消筛选标签「' + s.name + '」' : '点击筛选包含标签「' + s.name + '」的批注';
+            btn.appendChild(el('span', 'tag-chip-name', s.name));
+            btn.appendChild(el('span', 'tag-chip-count', String(s.count)));
+            btn.addEventListener('click', function () { toggleTagFilter(s.name); });
+            tagFilterChipsEl.appendChild(btn);
+          });
+        }
+
+        tagFilterHintEl.textContent = activeTagFilters.length
+          ? '已选 ' + activeTagFilters.length + ' 个标签 · 显示同时包含全部已选标签的批注（且关系）'
+          : '可多选标签，多个标签需同时满足（且关系）';
+        clearTagFilterBtnEl.hidden = activeTagFilters.length === 0;
+      }
+
+      function getAllExistingTagNames(excludeName) {
+        var map = {};
+        state.cards.forEach(function (card) {
+          getCardTags(card).forEach(function (tag) { map[tag] = true; });
+        });
+        if (excludeName) delete map[excludeName];
+        return map;
+      }
+
+      function commitTagRename() {
+        if (!editingTagName) return;
+        var oldName = editingTagName;
+        var next = normalizeTagName(editingTagDraft);
+        if (!next) {
+          showToast('标签名称不能为空');
+          var input = tagManagerEl.querySelector('.tag-rename-input');
+          if (input) { input.focus(); input.select(); }
+          return;
+        }
+        if (next === oldName) {
+          editingTagName = null;
+          editingTagDraft = '';
+          renderTagManager();
+          return;
+        }
+        if (getAllExistingTagNames(oldName)[next]) {
+          showToast('已存在同名标签「' + next + '」，请换一个名称');
+          return;
+        }
+
+        var changedCards = 0;
+        state.cards.forEach(function (card) {
+          var tags = getCardTags(card);
+          if (tags.indexOf(oldName) === -1) return;
+          card.tags = normalizeTags(tags.map(function (t) { return t === oldName ? next : t; }));
+          card.updatedAt = Date.now();
+          changedCards++;
+        });
+        activeTagFilters = activeTagFilters.map(function (t) { return t === oldName ? next : t; });
+        activeTagFilters = activeTagFilters.filter(function (t, idx) { return activeTagFilters.indexOf(t) === idx; });
+        editingTagName = null;
+        editingTagDraft = '';
+        persist(false);
+        renderPendingList();
+        refreshTagUI();
+        renderNotesListPreservingScroll();
+        showToast('已将标签「' + oldName + '」重命名为「' + next + '」，更新了 ' + changedCards + ' 条批注');
+      }
+
+      function deleteTagEverywhere(tagName) {
+        if (!window.confirm('确定移除标签「' + tagName + '」吗？只会从批注中移除该标签，不会删除批注本身。')) return;
+        var changedCards = 0;
+        state.cards.forEach(function (card) {
+          var tags = getCardTags(card);
+          if (tags.indexOf(tagName) === -1) return;
+          card.tags = tags.filter(function (t) { return t !== tagName; });
+          card.updatedAt = Date.now();
+          changedCards++;
+        });
+        activeTagFilters = activeTagFilters.filter(function (t) { return t !== tagName; });
+        if (editingTagName === tagName) {
+          editingTagName = null;
+          editingTagDraft = '';
+        }
+        persist(false);
+        renderPendingList();
+        refreshTagUI();
+        renderNotesListPreservingScroll();
+        showToast('已移除标签「' + tagName + '」，' + changedCards + ' 条批注本身已保留');
+      }
+
+      function renderTagManager() {
+        tagManageToggleBtnEl.setAttribute('aria-expanded', tagManagerOpen ? 'true' : 'false');
+        tagManagerEl.hidden = !tagManagerOpen;
+        clearNode(tagManagerEl);
+        if (!tagManagerOpen) return;
+
+        var stats = getTagStats();
+        var head = el('div', 'tag-manager-head');
+        head.appendChild(el('span', 'tag-manager-title', '标签管理（共 ' + stats.length + ' 个标签）'));
+        var closeBtn = makeButton('收起', 'btn-ghost btn-sm');
+        closeBtn.addEventListener('click', function () {
+          tagManagerOpen = false;
+          editingTagName = null;
+          editingTagDraft = '';
+          renderTagManager();
+        });
+        head.appendChild(closeBtn);
+        tagManagerEl.appendChild(head);
+        tagManagerEl.appendChild(el('p', 'tag-manager-desc', '数字为关联的批注数量。重命名会同步更新所有批注（包括待批注中的卡片）；删除标签只会解除关联，不会删除批注。'));
+
+        if (!stats.length) {
+          tagManagerEl.appendChild(el('p', 'tag-empty-tip', '当前已保存的批注还没有标签，可在批注编辑界面添加。'));
+          return;
+        }
+
+        var list = el('div', 'tag-manager-list');
+        stats.forEach(function (s) {
+          var row = el('div', 'tag-manager-row');
+          if (editingTagName === s.name) {
+            var input = el('input', 'tag-rename-input');
+            input.type = 'text';
+            input.maxLength = 30;
+            input.value = editingTagDraft || s.name;
+            input.setAttribute('aria-label', '修改标签「' + s.name + '」的名称');
+            input.placeholder = '输入新的标签名称';
+            input.addEventListener('input', function () { editingTagDraft = input.value; });
+            input.addEventListener('keydown', function (event) {
+              if (event.key === 'Enter') {
+                event.preventDefault();
+                event.stopPropagation();
+                commitTagRename();
+              } else if (event.key === 'Escape') {
+                event.preventDefault();
+                event.stopPropagation();
+                editingTagName = null;
+                editingTagDraft = '';
+                renderTagManager();
+              }
+            });
+            row.appendChild(input);
+
+            var actions = el('div', 'tag-manager-actions');
+            var saveBtn = makeButton('保存', 'btn-primary btn-sm tag-rename-save');
+            saveBtn.addEventListener('click', commitTagRename);
+            var cancelBtn = makeButton('取消', 'btn-ghost-muted btn-sm tag-rename-cancel');
+            cancelBtn.addEventListener('click', function () {
+              editingTagName = null;
+              editingTagDraft = '';
+              renderTagManager();
+            });
+            actions.appendChild(saveBtn);
+            actions.appendChild(cancelBtn);
+            row.appendChild(actions);
+          } else {
+            var meta = el('div', 'tag-manager-meta');
+            var chip = el('span', 'tag-chip');
+            chip.appendChild(el('span', 'tag-chip-name', s.name));
+            meta.appendChild(chip);
+            meta.appendChild(el('span', 'tag-manager-count', s.count + ' 条批注'));
+            row.appendChild(meta);
+
+            var actionsRow = el('div', 'tag-manager-actions');
+            var renameBtn = makeButton('改名', 'btn-ghost btn-sm tag-rename-btn');
+            renameBtn.setAttribute('aria-label', '重命名标签 ' + s.name);
+            renameBtn.addEventListener('click', function () {
+              editingTagName = s.name;
+              editingTagDraft = s.name;
+              renderTagManager();
+              var renameInput = tagManagerEl.querySelector('.tag-rename-input');
+              if (renameInput) renameInput.focus({ preventScroll: true });
+            });
+            var delBtn = makeButton('删除', 'btn-ghost-muted btn-sm tag-delete-btn');
+            delBtn.setAttribute('aria-label', '删除标签 ' + s.name);
+            delBtn.addEventListener('click', function () { deleteTagEverywhere(s.name); });
+            actionsRow.appendChild(renameBtn);
+            actionsRow.appendChild(delBtn);
+            row.appendChild(actionsRow);
+          }
+          list.appendChild(row);
+        });
+        tagManagerEl.appendChild(list);
+      }
+
+      function refreshTagUI() {
+        renderTagFilterUI();
+        renderTagManager();
+      }
+
+      function buildTagEditorSection(card) {
+        var box = el('div', 'tag-editor-box');
+        box.appendChild(el('div', 'tag-editor-label', '标签（选填）'));
+        var chipsWrap = el('div', 'tag-editor-chips');
+        box.appendChild(chipsWrap);
+
+        function renderEditorChips() {
+          clearNode(chipsWrap);
+          var tags = getCardTags(card);
+          if (!tags.length) {
+            chipsWrap.appendChild(el('span', 'tag-empty-tip', '还没有标签，可添加如「经济学」「写作手法」等标签'));
+          }
+          tags.forEach(function (tag) {
+            var chip = el('span', 'tag-chip');
+            chip.appendChild(el('span', 'tag-chip-name', tag));
+            var removeBtn = el('button', 'tag-chip-remove');
+            removeBtn.type = 'button';
+            removeBtn.textContent = '×';
+            removeBtn.title = '移除标签 ' + tag;
+            removeBtn.setAttribute('aria-label', '移除标签 ' + tag);
+            removeBtn.addEventListener('click', function () {
+              card.tags = getCardTags(card).filter(function (t) { return t !== tag; });
+              card.updatedAt = Date.now();
+              persist(false);
+              renderEditorChips();
+              refreshTagUI();
+              refreshCardTagBadges(card.id);
+              showToast('已移除标签「' + tag + '」');
+            });
+            chip.appendChild(removeBtn);
+            chipsWrap.appendChild(chip);
+          });
+        }
+
+        renderEditorChips();
+        var inputRow = el('div', 'tag-editor-input-row');
+        var input = el('input', 'tag-input');
+        input.type = 'text';
+        input.maxLength = 30;
+        input.placeholder = '输入标签名称，按回车添加';
+        input.setAttribute('aria-label', '输入新标签名称');
+
+        function addTag() {
+          var name = normalizeTagName(input.value);
+          if (!name) {
+            showToast('标签名称不能为空，请先输入标签名');
+            input.focus();
+            return;
+          }
+          var exists = getCardTags(card).some(function (t) { return t.toLowerCase() === name.toLowerCase(); });
+          if (exists) {
+            showToast('这张批注已经有标签「' + name + '」了');
+            input.value = '';
+            input.focus();
+            return;
+          }
+          card.tags = getCardTags(card).concat([name]);
+          card.updatedAt = Date.now();
+          persist(false);
+          input.value = '';
+          renderEditorChips();
+          refreshTagUI();
+          refreshCardTagBadges(card.id);
+          showToast('已添加标签「' + name + '」');
+          input.focus({ preventScroll: true });
+        }
+
+        var addBtn = makeButton('添加标签', 'btn-secondary btn-sm tag-add-btn');
+        addBtn.addEventListener('click', addTag);
+        input.addEventListener('keydown', function (event) {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            event.stopPropagation();
+            addTag();
+          }
+        });
+
+        inputRow.appendChild(input);
+        inputRow.appendChild(addBtn);
+        box.appendChild(inputRow);
+        return box;
+      }
+
+      function getCardOrderValue(card) {
+        var value = Number(card.order);
+        return isFinite(value) ? value : 0;
+      }
+
+      function bookGroupKey(card) {
+        var name = (card.book || '').trim();
+        return name ? 'book:' + name : '__uncategorized__';
+      }
+
+      function getSortedCards() {
+        return state.cards.filter(function (card) { return Boolean(card.note.trim()); })
+          .slice()
+          .sort(function (a, b) {
+            return (getCardOrderValue(a) - getCardOrderValue(b)) || (state.cards.indexOf(a) - state.cards.indexOf(b));
+          });
+      }
+
+      function stripBookMarks(book) {
+        var name = (book || '').trim();
+        if (name.length >= 2 && name.charAt(0) === '《' && name.charAt(name.length - 1) === '》') {
+          return name.slice(1, -1).trim();
+        }
+        return name;
+      }
+
+      function formatBookTitle(book) {
+        var name = (book || '').trim();
+        if (!name) return '';
+        if (name.charAt(0) === '《' && name.charAt(name.length - 1) === '》') return name;
+        return '《' + name + '》';
+      }
+
+      function formatLocationText(card) {
+        var parts = [];
+        var book = (card.book || '').trim();
+        var chapter = (card.chapter || '').trim();
+        var page = (card.page || '').trim();
+        var paragraph = (card.paragraph || '').trim();
+        if (book) parts.push(formatBookTitle(book));
+        if (chapter) parts.push('· ' + chapter);
+        if (page) parts.push(/^p/i.test(page) ? ('· ' + page) : ('· P' + page));
+        if (paragraph) parts.push('· ' + paragraph);
+        return parts.join(' ');
+      }
+
+      function moveCardOrder(groupItems, index, delta) {
+        var targetIndex = index + delta;
+        if (targetIndex < 0 || targetIndex >= groupItems.length) return;
+        var current = groupItems[index];
+        var neighbor = groupItems[targetIndex];
+        var scrollLeft = window.scrollX;
+        var scrollTop = window.scrollY;
+        var previousMinHeight = notesListEl.style.minHeight;
+        notesListEl.style.minHeight = notesListEl.offsetHeight + 'px';
+
+        var tmp = getCardOrderValue(current);
+        current.order = getCardOrderValue(neighbor);
+        neighbor.order = tmp;
+        persist(false);
+        renderNotesList();
+
+        notesListEl.style.minHeight = previousMinHeight;
+        window.scrollTo({ top: scrollTop, left: scrollLeft, behavior: 'instant' });
+        window.requestAnimationFrame(function () {
+          window.scrollTo({ top: scrollTop, left: scrollLeft, behavior: 'instant' });
+          var row = notesListEl.querySelector('.note-row[data-card-id="' + current.id + '"]');
+          if (row) {
+            var btn = row.querySelector(delta < 0 ? '.move-up-btn' : '.move-down-btn');
+            if (btn) btn.focus({ preventScroll: true });
+          }
+        });
+      }
+
+      function renderNotesList() {
+        clearNode(notesListEl);
+        var allSorted = getSortedCards();
+        var filterActive = isNotesFilterActive();
+        var sorted = filterActive ? allSorted.filter(cardMatchesNotesFilters) : allSorted;
+
+        noteCountEl.textContent = filterActive
+          ? '显示 ' + sorted.length + ' / 共 ' + allSorted.length + ' 条'
+          : allSorted.length + ' 条批注';
+
+        if (!allSorted.length) {
+          notesListEl.appendChild(createEmptyState(
+            '还没有完成批注，去写笔记视图写一条吧',
+            '在「写笔记」中保存批注后，原文和批注会自动汇总到这里。',
+            '去写笔记',
+            function () { switchView('write', true); }
+          ));
+          return;
+        }
+
+        if (!sorted.length) {
+          var emptyWrap = el('div', 'search-empty-wrap');
+          emptyWrap.appendChild(createEmptyState(
+            '没有找到匹配的批注',
+            '试试更换搜索关键词，或者清除部分标签筛选条件。',
+            '清除搜索与标签筛选',
+            function () {
+              noteSearchQuery = '';
+              noteSearchInputEl.value = '';
+              activeTagFilters = [];
+              renderTagFilterUI();
+              renderNotesList();
+            }
+          ));
+          notesListEl.appendChild(emptyWrap);
+          return;
+        }
+
+        var groupMap = {};
+        var groups = [];
+        sorted.forEach(function (card) {
+          var key = bookGroupKey(card);
+          var group = groupMap[key];
+          if (!group) {
+            group = {
+              key: key,
+              title: (card.book || '').trim() || '未分类',
+              isUncategorized: key === '__uncategorized__',
+              items: [],
+              minOrder: getCardOrderValue(card),
+              firstIndex: groups.length
+            };
+            groupMap[key] = group;
+            groups.push(group);
+          }
+          group.items.push(card);
+          group.minOrder = Math.min(group.minOrder, getCardOrderValue(card));
+        });
+
+        groups.sort(function (a, b) {
+          return (a.minOrder - b.minOrder) || (a.firstIndex - b.firstIndex);
+        });
+
+        groups.forEach(function (group) {
+          var groupEl = el('div', 'note-group');
+          groupEl.dataset.groupKey = group.key;
+          notesListEl.appendChild(groupEl);
+
+          var collapsed = Boolean(collapsedBookGroups[group.key]);
+          var header = el('button', 'note-group-header');
+          header.type = 'button';
+          header.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+          var displayTitle = group.isUncategorized ? group.title : formatBookTitle(group.title);
+          header.setAttribute('aria-label', (collapsed ? '展开分组：' : '收起分组：') + displayTitle);
+
+          header.appendChild(el('span', 'note-group-title' + (group.isUncategorized ? ' is-uncategorized' : ''), displayTitle));
+          var side = el('span', 'note-group-side');
+          side.appendChild(el('span', 'note-group-count', group.items.length + ' 条批注'));
+          var chevron = el('span', 'note-group-chevron');
+          chevron.appendChild(iconSpan(collapsed ? icons.chevronRight : icons.chevronDown));
+          side.appendChild(chevron);
+          header.appendChild(side);
+
+          header.addEventListener('click', function () {
+            var key = group.key;
+            var anchorTop = header.getBoundingClientRect().top;
+            var previousMinHeight = notesListEl.style.minHeight;
+            notesListEl.style.minHeight = notesListEl.offsetHeight + 'px';
+            collapsedBookGroups[key] = !collapsedBookGroups[key];
+            renderNotesList();
+            notesListEl.style.minHeight = previousMinHeight;
+
+            function restoreGroupAnchor() {
+              var groups = notesListEl.querySelectorAll('.note-group');
+              var targetHeader = null;
+              for (var i = 0; i < groups.length; i++) {
+                if (groups[i].dataset.groupKey === key) {
+                  targetHeader = groups[i].querySelector('.note-group-header');
+                  break;
+                }
+              }
+              if (!targetHeader) return;
+              var deltaTop = targetHeader.getBoundingClientRect().top - anchorTop;
+              if (Math.abs(deltaTop) > 0.5) {
+                window.scrollTo({ top: Math.max(0, window.scrollY + deltaTop), left: window.scrollX, behavior: 'instant' });
+              }
+              targetHeader.focus({ preventScroll: true });
+            }
+            restoreGroupAnchor();
+            window.requestAnimationFrame(restoreGroupAnchor);
+          });
+          groupEl.appendChild(header);
+
+          if (collapsed) return;
+
+          var itemsWrap = el('div', 'note-group-items');
+          groupEl.appendChild(itemsWrap);
+
+          group.items.forEach(function (card, index) {
+            var row = el('article', 'note-row');
+            row.dataset.cardId = card.id;
+            row.appendChild(el('div', 'note-row-index', String(index + 1).padStart(2, '0')));
+            itemsWrap.appendChild(row);
+
+            var content = el('div');
+            row.appendChild(content);
+
+            var meta = el('div', 'note-row-meta');
+            var locationText = formatLocationText(card);
+            if (locationText) meta.appendChild(el('span', 'note-location', locationText));
+            meta.appendChild(el('span', 'note-updated-time', '更新于 ' + formatTime(card.updatedAt)));
+
+            var orderControls = el('div', 'note-order-controls');
+            var upBtn = makeButton('', 'btn-ghost btn-sm note-order-btn move-up-btn', icons.chevronUp);
+            upBtn.title = '上移';
+            upBtn.setAttribute('aria-label', '上移这条批注');
+            upBtn.disabled = index === 0;
+            upBtn.addEventListener('click', function () {
+              moveCardOrder(group.items, index, -1);
+            });
+            orderControls.appendChild(upBtn);
+
+            var downBtn = makeButton('', 'btn-ghost btn-sm note-order-btn move-down-btn', icons.chevronDown);
+            downBtn.title = '下移';
+            downBtn.setAttribute('aria-label', '下移这条批注');
+            downBtn.disabled = index === group.items.length - 1;
+            downBtn.addEventListener('click', function () {
+              moveCardOrder(group.items, index, 1);
+            });
+            orderControls.appendChild(downBtn);
+            meta.appendChild(orderControls);
+            content.appendChild(meta);
+
+            appendQuoteWithFold(content, card.quote, noteRowQuoteCollapsed, card.id, 'note-row-quote', 'note-row-quote-inner');
+
+            var body = el('div', 'note-row-body');
+            if (editingCards[card.id]) {
+              body.appendChild(buildNoteEditor(card, '取消', function (id) {
+                editingCards[id] = false;
+                var target = findCardById(id);
+                draftNotes[id] = target ? target.note : '';
+                delete draftMeta[id];
+                renderAll();
+              }));
+            } else {
+              body.appendChild(el('p', 'note-row-comment', card.note));
+              var noteTagBadges = el('div', 'tag-row-chips js-card-tag-badges');
+              noteTagBadges.setAttribute('data-badges-for', card.id);
+              noteTagBadges.setAttribute('data-clickable', '1');
+              fillReadonlyTagBadges(noteTagBadges, getCardTags(card), true);
+              body.appendChild(noteTagBadges);
+
+              var actionsRow = el('div', 'note-row-actions');
+              var editBtn = makeButton('编辑批注', 'btn-ghost btn-sm', icons.edit);
+              editBtn.addEventListener('click', (function (id) {
+                return function () { startEditCard(id); };
+              })(card.id));
+              actionsRow.appendChild(editBtn);
+
+              var deleteBtn = makeButton('删除', 'btn-ghost-muted btn-sm', icons.trash);
+              deleteBtn.addEventListener('click', (function (id) {
+                return function () { deleteCard(id); };
+              })(card.id));
+              actionsRow.appendChild(deleteBtn);
+              body.appendChild(actionsRow);
+            }
+            content.appendChild(body);
+          });
+        });
+      }
+
+      function findGraphNode(nodeId) {
+        for (var i = 0; i < state.graph.length; i++) {
+          if (state.graph[i].id === nodeId) return state.graph[i];
+        }
+        return null;
+      }
+
+      function getGraphBooks() {
+        if (!Array.isArray(state.graph)) return [];
+        return state.graph.filter(function (node) { return node.type === 'book' && node.parentId === null; });
+      }
+
+      function getGraphRoots() {
+        return getGraphBooks();
+      }
+
+      function getGraphRoot() {
+        return getGraphBooks()[0] || null;
+      }
+
+      function getBookThemes(bookId) {
+        return state.graph.filter(function (node) { return node.parentId === bookId; });
+      }
+
+      function getBookNodeForNode(node) {
+        if (!node) return null;
+        var visited = {};
+        var current = node;
+        var guard = 0;
+        while (current && guard < 5000) {
+          guard++;
+          if (current.type === 'book') return current;
+          if (!current.parentId || visited[current.id]) return null;
+          visited[current.id] = true;
+          current = findGraphNode(current.parentId);
+        }
+        return null;
+      }
+
+      function getChildNodes(parentId) {
+        return state.graph.filter(function (node) { return node.parentId === parentId; });
+      }
+
+      function getLinkedCardsForNode(node) {
+        return state.cards.filter(function (card) {
+          return node.linkedCardIds.indexOf(card.id) !== -1;
+        });
+      }
+
+      function focusNodeInput(nodeId, selectText) {
+        window.setTimeout(function () {
+          var inputs = mindTreeEl.querySelectorAll('.node-input');
+          for (var i = 0; i < inputs.length; i++) {
+            if (inputs[i].getAttribute('data-node-input') === nodeId) {
+              inputs[i].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+              inputs[i].focus({ preventScroll: true });
+              if (selectText) inputs[i].select();
+              break;
+            }
+          }
+        }, 30);
+      }
+
+      function startEditGraphNode(nodeId, selectText) {
+        var node = findGraphNode(nodeId);
+        if (!node) return;
+        nodeDrafts[nodeId] = node.text;
+        editingNodes[nodeId] = true;
+        pendingFocusNodeId = nodeId;
+        pendingFocusSelect = Boolean(selectText);
+        renderMindMap();
+      }
+
+      function buildNodeTextButton(node) {
+        var btn = el('button', 'node-text-btn');
+        btn.type = 'button';
+        btn.title = '点击编辑节点文字';
+        btn.setAttribute('aria-label', '编辑节点：' + node.text);
+        btn.appendChild(el('span', 'node-text-value', node.text));
+        btn.appendChild(iconSpan(icons.edit));
+        btn.addEventListener('click', function () { startEditGraphNode(node.id, false); });
+        return btn;
+      }
+
+      function addGraphChild(parentId) {
+        var parent = findGraphNode(parentId);
+        if (!parent) return;
+        if (parent.type === 'book') {
+          addGraphTheme(parent.id);
+          return;
+        }
+        parent.collapsed = false;
+        var newNode = {
+          id: makeId('n'),
+          parentId: parent.id,
+          text: '新节点',
+          collapsed: false,
+          linkedCardIds: []
+        };
+        state.graph.push(newNode);
+        editingNodes[newNode.id] = true;
+        nodeDrafts[newNode.id] = newNode.text;
+        pendingFocusNodeId = newNode.id;
+        pendingFocusSelect = true;
+        persist(false);
+        renderMindMap();
+        showToast('已添加子节点，输入文字后按回车或点击别处保存');
+      }
+
+      function addGraphBook() {
+        var newNode = {
+          id: makeId('b'),
+          parentId: null,
+          type: 'book',
+          text: '新书籍',
+          collapsed: false,
+          linkedCardIds: []
+        };
+        state.graph.push(newNode);
+        editingBookTitles[newNode.id] = true;
+        nodeDrafts[newNode.id] = newNode.text;
+        pendingFocusBookId = newNode.id;
+        persist(false);
+        renderMindMap();
+        showToast('已新建书籍，输入书名后按回车保存');
+      }
+
+      function addGraphTheme(bookId) {
+        var book = findGraphNode(bookId);
+        if (!book) return;
+        book.collapsed = false;
+        var newNode = {
+          id: makeId('n'),
+          parentId: book.id,
+          text: '新主题',
+          collapsed: false,
+          linkedCardIds: []
+        };
+        state.graph.push(newNode);
+        editingNodes[newNode.id] = true;
+        nodeDrafts[newNode.id] = newNode.text;
+        pendingFocusNodeId = newNode.id;
+        pendingFocusSelect = true;
+        persist(false);
+        renderMindMap();
+        showToast('已添加主题，输入文字后按回车保存');
+      }
+
+      function toggleGraphCollapsed(nodeId) {
+        var node = findGraphNode(nodeId);
+        if (!node) return;
+        node.collapsed = !node.collapsed;
+        persist(false);
+        renderMindMap();
+      }
+
+      function deleteGraphNode(nodeId) {
+        var node = findGraphNode(nodeId);
+        if (!node) return;
+        var isBook = node.type === 'book';
+        if (isBook && getGraphBooks().length <= 1) {
+          showToast('至少保留一本书，不能删除最后一本书');
+          return;
+        }
+
+        var removeIds = {};
+        var queue = [nodeId];
+        removeIds[nodeId] = true;
+        while (queue.length) {
+          var currentId = queue.shift();
+          getChildNodes(currentId).forEach(function (child) {
+            if (!removeIds[child.id]) {
+              removeIds[child.id] = true;
+              queue.push(child.id);
+            }
+          });
+        }
+        var removedCount = Object.keys(removeIds).length;
+        if (isBook) {
+          if (!window.confirm('确定删除书籍「' + node.text + '」吗？连同它下面的所有主题和子节点会一起删除。')) return;
+        } else if (removedCount > 1) {
+          if (!window.confirm('确定删除节点「' + node.text + '」吗？连同它的 ' + (removedCount - 1) + ' 个下属子节点会一起删除。')) return;
+        }
+
+        state.graph = state.graph.filter(function (item) { return !removeIds[item.id]; });
+        if (selectedNodeId && removeIds[selectedNodeId]) selectedNodeId = null;
+        Object.keys(removeIds).forEach(function (id) {
+          delete editingNodes[id];
+          delete nodeDrafts[id];
+          delete openNodeLinks[id];
+        });
+        persist(true);
+        renderMindMap();
+        showToast(isBook ? '已删除书籍「' + node.text + '」' : (removedCount > 1 ? '已删除该节点及其所有子节点' : '已删除该节点'));
+      }
+
+      function previewThirty(text) {
+        var value = typeof text === 'string' ? text : '';
+        return value.length > 30 ? value.slice(0, 30) + '…' : value;
+      }
+
+      function openLinkDialog(nodeId) {
+        var node = findGraphNode(nodeId);
+        if (!node) return;
+        var bookNode = getBookNodeForNode(node);
+        if (!bookNode) {
+          showToast('找不到所属书籍');
+          return;
+        }
+        var bookName = stripBookMarks(bookNode.text);
+        var candidates = state.cards.filter(function (card) {
+          return stripBookMarks(card.book) === bookName;
+        });
+        linkDialogNodeId = nodeId;
+        linkDialogSubEl.textContent = '当前节点：“' + node.text + '” · 书籍：' + formatBookTitle(bookNode.text) + ' · 只显示这本书的批注';
+        clearNode(linkDialogBodyEl);
+
+        if (!candidates.length) {
+          var emptyBox = el('div', 'empty-state');
+          emptyBox.appendChild(el('h3', '', '这本书还没有批注，先去写笔记视图写一条吧'));
+          emptyBox.appendChild(el('p', '', '在「写笔记」写批注时把书名填为「' + stripBookMarks(bookNode.text) + '」（带不带书名号都可以），保存后就能在这里关联了。'));
+          linkDialogBodyEl.appendChild(emptyBox);
+        } else {
+          var list = el('div', 'link-options');
+          candidates.forEach(function (card) {
+            var index = state.cards.indexOf(card);
+            var label = el('label', 'link-option');
+            var checkbox = el('input');
+            checkbox.type = 'checkbox';
+            checkbox.className = 'link-card-checkbox';
+            checkbox.value = card.id;
+            checkbox.checked = node.linkedCardIds.indexOf(card.id) !== -1;
+            checkbox.setAttribute('aria-label', '关联摘录 #' + (index + 1));
+            checkbox.addEventListener('change', updateLinkSelectedCount);
+            label.appendChild(checkbox);
+
+            var content = el('div', 'link-option-content');
+            content.appendChild(el('span', 'link-option-title', '摘录 #' + (index + 1)));
+
+            var quoteLine = el('p', 'link-preview-line quote');
+            quoteLine.appendChild(el('span', 'link-preview-label', '原文：'));
+            quoteLine.appendChild(document.createTextNode(previewThirty(card.quote)));
+            content.appendChild(quoteLine);
+
+            var noteLine = el('p', 'link-preview-line note');
+            noteLine.appendChild(el('span', 'link-preview-label', '批注：'));
+            noteLine.appendChild(document.createTextNode(card.note.trim() ? previewThirty(card.note) : '待写批注'));
+            content.appendChild(noteLine);
+
+            label.appendChild(content);
+            list.appendChild(label);
+          });
+          linkDialogBodyEl.appendChild(list);
+        }
+
+        updateLinkSelectedCount();
+        if (typeof linkDialogEl.showModal === 'function') {
+          if (!linkDialogEl.open) linkDialogEl.showModal();
+        } else {
+          linkDialogEl.setAttribute('open', '');
+        }
+      }
+
+      function updateLinkSelectedCount() {
+        var count = linkDialogEl.querySelectorAll('.link-card-checkbox:checked').length;
+        linkSelectedCountEl.textContent = '已选 ' + count + ' 条';
+      }
+
+      function closeLinkDialog() {
+        if (typeof linkDialogEl.close === 'function' && linkDialogEl.open) {
+          linkDialogEl.close();
+        } else {
+          linkDialogEl.removeAttribute('open');
+          linkDialogNodeId = null;
+        }
+      }
+
+      function saveLinkDialog() {
+        var targetId = linkDialogNodeId;
+        var node = findGraphNode(targetId);
+        if (!node) {
+          closeLinkDialog();
+          return;
+        }
+        var selectedIds = [];
+        var checkboxes = linkDialogEl.querySelectorAll('.link-card-checkbox:checked');
+        for (var i = 0; i < checkboxes.length; i++) {
+          var cardId = checkboxes[i].value;
+          for (var j = 0; j < state.cards.length; j++) {
+            if (state.cards[j].id === cardId && selectedIds.indexOf(cardId) === -1) selectedIds.push(cardId);
+          }
+        }
+        node.linkedCardIds = selectedIds;
+        openNodeLinks[node.id] = selectedIds.length > 0;
+        closeLinkDialog();
+        persist(true);
+        renderMindMap();
+        showToast('已保存节点关联（' + selectedIds.length + ' 条批注）');
+      }
+
+      function computeBranchColors() {
+        var colors = {};
+        var books = getGraphBooks();
+        if (!books.length) return colors;
+        books.forEach(function (book, bookIndex) {
+          colors[book.id] = BRANCH_PALETTE[bookIndex % BRANCH_PALETTE.length];
+          getBookThemes(book.id).forEach(function (theme, themeIndex) {
+            var color = BRANCH_PALETTE[themeIndex % BRANCH_PALETTE.length];
+            var stack = [theme];
+            var guard = 0;
+            while (stack.length && guard < 5000) {
+              guard++;
+              var cur = stack.pop();
+              colors[cur.id] = color;
+              var kids = getChildNodes(cur.id);
+              for (var i = 0; i < kids.length; i++) stack.push(kids[i]);
+            }
+          });
+        });
+        return colors;
+      }
+
+      function getMindLayoutMetrics() {
+        var mobile = typeof window.matchMedia === 'function'
+          ? window.matchMedia('(max-width: 600px)').matches
+          : window.innerWidth <= 600;
+        if (mobile) {
+          return {
+            mobile: true,
+            nodeWidth: 156,
+            nodeEstHeight: 64,
+            hGap: 22,
+            vGap: 16,
+            rootGap: 28,
+            bookGap: 24,
+            padX: 16,
+            padBottom: 48
+          };
+        }
+        return {
+          mobile: false,
+          nodeWidth: 248,
+          nodeEstHeight: 64,
+          hGap: 60,
+          vGap: 24,
+          rootGap: 48,
+          bookGap: 40,
+          padX: 24,
+          padBottom: 56
+        };
+      }
+
+      // 按单本书独立计算布局：主题 depth 0 从画布左侧 x=0 开始排列，书头部不参与画布布局。
+      function computeBookLayout(bookId, heightMap) {
+        var metrics = getMindLayoutMetrics();
+        var layoutMap = {};
+        var book = findGraphNode(bookId);
+        if (!book || book.collapsed) return { layoutMap: layoutMap, width: 0, height: 0 };
+        var themes = getBookThemes(bookId);
+        if (!themes.length) return { layoutMap: layoutMap, width: 0, height: 0 };
+
+        var byParent = {};
+        state.graph.forEach(function (node) {
+          if (node.parentId === null) return;
+          if (!byParent[node.parentId]) byParent[node.parentId] = [];
+          byParent[node.parentId].push(node);
+        });
+
+        function widthOf() { return metrics.nodeWidth; }
+        function heightOf(node) {
+          var measured = heightMap && heightMap[node.id];
+          if (measured && measured > 0) return measured;
+          return metrics.nodeEstHeight;
+        }
+        function xForDepth(depth) { return depth * (metrics.nodeWidth + metrics.hGap); }
+
+        function build(node, depth, ancestors) {
+          var nextAnc = {};
+          Object.keys(ancestors).forEach(function (key) { nextAnc[key] = true; });
+          nextAnc[node.id] = true;
+          var w = widthOf(node);
+          var h = heightOf(node);
+          var x = xForDepth(depth);
+          var kids = node.collapsed ? [] : (byParent[node.id] || []).filter(function (kid) { return !nextAnc[kid.id]; });
+
+          if (!kids.length) {
+            var leafSelf = { id: node.id, x: x, y: 0, width: w, height: h };
+            return { height: h, nodes: [leafSelf] };
+          }
+
+          var childBlocks = [];
+          var cursor = 0;
+          kids.forEach(function (kid) {
+            var res = build(kid, depth + 1, nextAnc);
+            childBlocks.push({ res: res, top: cursor });
+            cursor += res.height + metrics.vGap;
+          });
+
+          var firstSelf = childBlocks[0].res.nodes[0];
+          var firstChildY = childBlocks[0].top + firstSelf.y;
+          var rawY = firstChildY + firstSelf.height / 2 - h / 2;
+          var shiftY = Math.max(0, -rawY);
+          var selfItem = { id: node.id, x: x, y: rawY + shiftY, width: w, height: h };
+          var all = [selfItem];
+          var maxBottom = selfItem.y + selfItem.height;
+
+          childBlocks.forEach(function (entry) {
+            var originY = entry.top + shiftY;
+            entry.res.nodes.forEach(function (rn) {
+              all.push({ id: rn.id, x: rn.x, y: rn.y + originY, width: rn.width, height: rn.height });
+            });
+            maxBottom = Math.max(maxBottom, originY + entry.res.height);
+          });
+          return { height: maxBottom, nodes: all };
+        }
+
+        var cursor = 0;
+        var maxX = 0;
+        var maxY = 0;
+        themes.forEach(function (theme, themeIndex) {
+          var result = build(theme, 0, {});
+          result.nodes.forEach(function (item) {
+            var y = item.y + cursor;
+            layoutMap[item.id] = { x: item.x, y: y, width: item.width, height: item.height };
+            maxX = Math.max(maxX, item.x + item.width);
+            maxY = Math.max(maxY, y + item.height);
+          });
+          cursor += result.height + (themeIndex < themes.length - 1 ? metrics.rootGap : 0);
+        });
+        return { layoutMap: layoutMap, width: Math.ceil(maxX + metrics.padX), height: Math.ceil(maxY + metrics.padBottom) };
+      }
+
+      function mindSegmentIntersectsRect(x0, y0, x3, y3, rect, inset) {
+        var rx1 = rect[0] + inset;
+        var ry1 = rect[1] + inset;
+        var rx2 = rect[2] - inset;
+        var ry2 = rect[3] - inset;
+        if (rx1 >= rx2 || ry1 >= ry2) return false;
+        var dx = x3 - x0;
+        var dy = y3 - y0;
+        var p = [-dx, dx, -dy, dy];
+        var q = [x0 - rx1, rx2 - x0, y0 - ry1, ry2 - y0];
+        var u1 = 0;
+        var u2 = 1;
+        for (var i = 0; i < 4; i++) {
+          var pi = p[i];
+          var qi = q[i];
+          if (Math.abs(pi) < 1e-9) {
+            if (qi < 0) return false;
+          } else {
+            var t = qi / pi;
+            if (pi < 0) {
+              if (t > u2) return false;
+              if (t > u1) u1 = t;
+            } else {
+              if (t < u1) return false;
+              if (t < u2) u2 = t;
+            }
+          }
+        }
+        return isFinite(u1) && isFinite(u2) && u1 <= u2;
+      }
+
+      function mindConnectorCandidateClear(segs, cardRects) {
+        var steps = 64;
+        for (var s = 0; s < segs.length; s++) {
+          var seg = segs[s];
+          var prevX = seg.x0;
+          var prevY = seg.y0;
+          for (var i = 1; i <= steps; i++) {
+            var t = i / steps;
+            var u = 1 - t;
+            var x = u * u * u * seg.x0 + 3 * u * u * t * seg.x1 + 3 * u * t * t * seg.x2 + t * t * t * seg.x3;
+            var y = u * u * u * seg.y0 + 3 * u * u * t * seg.y1 + 3 * u * t * t * seg.y2 + t * t * t * seg.y3;
+            for (var r = 0; r < cardRects.length; r++) {
+              if (mindSegmentIntersectsRect(prevX, prevY, x, y, cardRects[r], 0.8)) return false;
+            }
+            prevX = x;
+            prevY = y;
+          }
+        }
+        return true;
+      }
+
+      function buildMindConnectorCandidates(pBox, cBox, layoutMap, metrics) {
+        var px = pBox.x + pBox.width / 2;
+        var py = pBox.y + pBox.height;
+        var cx = cBox.x;
+        var cy = cBox.y + cBox.height / 2;
+        var offset = metrics.hGap * 0.45;
+
+        function seg(x0, y0, x1, y1, x2, y2, x3, y3) {
+          return { x0: x0, y0: y0, x1: x1, y1: y1, x2: x2, y2: y2, x3: x3, y3: y3 };
+        }
+        function toPathD(segs) {
+          return 'M ' + segs[0].x0.toFixed(2) + ' ' + segs[0].y0.toFixed(2) + ' ' + segs.map(function (s) {
+            return 'C ' + s.x1.toFixed(2) + ' ' + s.y1.toFixed(2) + ', ' + s.x2.toFixed(2) + ' ' + s.y2.toFixed(2) + ', ' + s.x3.toFixed(2) + ' ' + s.y3.toFixed(2);
+          }).join(' ');
+        }
+
+        // 首选一条三次贝塞尔：M px py C px py+offset, cx-offset cy, cx cy
+        var singleSegs = [seg(px, py, px, py + offset, cx - offset, cy, cx, cy)];
+        // 备选：当首子节点中心高于父底边时，沿父底下方空隙与列间通道平滑绕行，避免回穿父卡片
+        var parentRight = pBox.x + pBox.width;
+        var slotHeight = Infinity;
+        Object.keys(layoutMap).forEach(function (id) {
+          var r = layoutMap[id];
+          if (r === pBox) return;
+          if (r.y >= py - 0.5 && r.x < parentRight - 0.5 && r.x + r.width > px) {
+            slotHeight = Math.min(slotHeight, Math.max(4, r.y - py));
+          }
+        });
+        var drop = Math.max(3, Math.min(metrics.hGap * 0.4, slotHeight * 0.45));
+        var mx = (parentRight + cx) / 2;
+        var my = py + drop;
+        var dx = Math.min((cx - mx) * 0.4, (mx - px) * 0.45);
+        var hookSegs = [
+          seg(px, py, px, my - drop * 0.2, mx - dx, my, mx, my),
+          seg(mx, my, mx + dx, my, cx - offset, cy, cx, cy)
+        ];
+        return [
+          { d: toPathD(singleSegs), segs: singleSegs },
+          { d: toPathD(hookSegs), segs: hookSegs }
+        ];
+      }
+
+      function drawBookConnectors(bookId, layoutMap, svg, metrics) {
+        if (!svg) return;
+        metrics = metrics || getMindLayoutMetrics();
+        clearNode(svg);
+
+        var branchColors = computeBranchColors();
+        var graphById = {};
+        state.graph.forEach(function (node) { graphById[node.id] = node; });
+        var cardRects = Object.keys(layoutMap).map(function (id) {
+          var b = layoutMap[id];
+          return [b.x, b.y, b.x + b.width, b.y + b.height];
+        });
+
+        var SVG_NS = 'http://www.w3.org/2000/svg';
+        Object.keys(layoutMap).forEach(function (parentId) {
+          var parent = graphById[parentId];
+          if (!parent || parent.collapsed) return;
+          var pBox = layoutMap[parentId];
+          getChildNodes(parent.id).forEach(function (child) {
+            var cBox = layoutMap[child.id];
+            if (!cBox) return; // 只画两端都在本书画布 layoutMap 内的父子连线
+            var candidates = buildMindConnectorCandidates(pBox, cBox, layoutMap, metrics);
+            var chosen = candidates[1];
+            for (var i = 0; i < candidates.length; i++) {
+              if (mindConnectorCandidateClear(candidates[i].segs, cardRects)) {
+                chosen = candidates[i];
+                break;
+              }
+            }
+
+            var path = document.createElementNS(SVG_NS, 'path');
+            path.setAttribute('d', chosen.d);
+            path.setAttribute('fill', 'none');
+            path.setAttribute('stroke', branchColors[child.id] || '#b9d0c0');
+            path.setAttribute('stroke-width', '2');
+            path.setAttribute('stroke-linecap', 'round');
+            path.setAttribute('stroke-linejoin', 'round');
+            path.setAttribute('data-from', parent.id);
+            path.setAttribute('data-to', child.id);
+            svg.appendChild(path);
+          });
+        });
+      }
+
+      function scheduleMindHeightCheck() {
+        if (mindMeasureFrame) window.cancelAnimationFrame(mindMeasureFrame);
+        mindMeasureFrame = window.requestAnimationFrame(function () {
+          mindMeasureFrame = null;
+          if (currentView !== 'mind') return;
+          var cards = mindTreeEl.querySelectorAll('.mind-book-canvas .node-card[data-node-id]');
+          var changed = false;
+          for (var i = 0; i < cards.length; i++) {
+            var id = cards[i].getAttribute('data-node-id');
+            var h = cards[i].offsetHeight;
+            if (!h || h <= 0) continue;
+            if (!mindMeasuredHeights[id] || Math.abs(h - mindMeasuredHeights[id]) > 2) {
+              mindMeasuredHeights[id] = h;
+              changed = true;
+            }
+          }
+          if (changed) renderMindMap();
+        });
+      }
+
+      function refreshMindLayoutFromDom() {
+        if (currentView !== 'mind') return;
+        var cards = mindTreeEl.querySelectorAll('.mind-book-canvas .node-card[data-node-id]');
+        for (var i = 0; i < cards.length; i++) {
+          var id = cards[i].getAttribute('data-node-id');
+          if (cards[i].offsetHeight > 0) mindMeasuredHeights[id] = cards[i].offsetHeight;
+        }
+        renderMindMap();
+      }
+
+      function startEditBookTitle(bookId) {
+        var book = findGraphNode(bookId);
+        if (!book || book.type !== 'book') return;
+        nodeDrafts[bookId] = stripBookMarks(book.text);
+        editingBookTitles[bookId] = true;
+        pendingFocusBookId = bookId;
+        renderMindMap();
+      }
+
+      function finishEditBookTitle(bookId, input, mode) {
+        var book = findGraphNode(bookId);
+        if (!book) return true;
+        if (mode === 'cancel') {
+          delete editingBookTitles[bookId];
+          nodeDrafts[bookId] = stripBookMarks(book.text);
+          renderMindMap();
+          return true;
+        }
+        var text = stripBookMarks(input.value);
+        if (!text) {
+          if (mode !== 'blur') {
+            showToast('书名不能为空，请输入书名后再保存');
+            input.classList.add('is-invalid');
+            input.focus();
+            return false;
+          }
+          delete editingBookTitles[bookId];
+          nodeDrafts[bookId] = stripBookMarks(book.text);
+          renderMindMap();
+          showToast('书名不能为空，已保留原来的书名');
+          return true;
+        }
+        book.text = text;
+        nodeDrafts[bookId] = text;
+        delete editingBookTitles[bookId];
+        persist(false);
+        renderMindMap();
+        return true;
+      }
+
+      function focusBookTitleInput(bookId) {
+        window.setTimeout(function () {
+          var inputs = mindTreeEl.querySelectorAll('.mind-book-title-input');
+          for (var i = 0; i < inputs.length; i++) {
+            if (inputs[i].getAttribute('data-book-input') === bookId) {
+              inputs[i].focus({ preventScroll: true });
+              inputs[i].select();
+              break;
+            }
+          }
+        }, 30);
+      }
+
+      function selectGraphNode(nodeId) {
+        selectedNodeId = nodeId;
+        var cards = mindTreeEl.querySelectorAll('.node-card');
+        for (var i = 0; i < cards.length; i++) {
+          cards[i].classList.toggle('is-selected', cards[i].getAttribute('data-node-id') === nodeId);
+        }
+      }
+
+      function addGraphSibling(nodeId) {
+        var node = findGraphNode(nodeId);
+        if (!node || node.parentId === null) return;
+        var newNode = {
+          id: makeId('n'),
+          parentId: node.parentId,
+          text: '新节点',
+          collapsed: false,
+          linkedCardIds: []
+        };
+        state.graph.push(newNode);
+        editingNodes[newNode.id] = true;
+        nodeDrafts[newNode.id] = newNode.text;
+        pendingFocusNodeId = newNode.id;
+        pendingFocusSelect = true;
+        persist(false);
+        renderMindMap();
+      }
+
+      function setAllGraphCollapsed(collapseAll) {
+        state.graph.forEach(function (node) {
+          if (collapseAll) {
+            node.collapsed = getChildNodes(node.id).length > 0;
+          } else {
+            node.collapsed = false;
+          }
+        });
+        persist(false);
+        renderMindMap();
+      }
+
+      function renderMindMap() {
+        if (!Array.isArray(state.graph) || !state.graph.length) {
+          state.graph = createDefaultGraph();
+          persist(false);
+        }
+        var books = getGraphBooks();
+        if (!books.length) {
+          state.graph = normalizeGraph(state.graph);
+          persist(false);
+          books = getGraphBooks();
+        }
+
+        var metrics = getMindLayoutMetrics();
+        var branchColors = computeBranchColors();
+        var SVG_NS = 'http://www.w3.org/2000/svg';
+
+        clearNode(mindTreeEl);
+        mindTreeEl.style.height = '';
+        mindTreeEl.classList.add('mind-books');
+
+        var nonBookCount = state.graph.filter(function (node) { return node.type !== 'book'; }).length;
+        graphNodeCountEl.textContent = books.length + ' 本书 · ' + nonBookCount + ' 个节点';
+        var cardElements = [];
+
+        function buildNodeCard(node, book, layoutMap) {
+          if (!layoutMap[node.id]) return null;
+          var isTheme = node.parentId === book.id;
+          var children = getChildNodes(node.id);
+          var linkedCards = getLinkedCardsForNode(node);
+          var box = layoutMap[node.id];
+          var cardEl = el('div', 'node-card' + (isTheme ? ' is-theme' : '') + (editingNodes[node.id] ? ' is-editing' : '') + (node.id === selectedNodeId ? ' is-selected' : ''));
+          cardEl.dataset.nodeId = node.id;
+          cardEl.tabIndex = -1;
+          cardEl.style.position = 'absolute';
+          cardEl.style.left = box.x + 'px';
+          cardEl.style.top = box.y + 'px';
+          cardEl.style.width = box.width + 'px';
+          cardEl.style.setProperty('--node-color', branchColors[node.id] || BRANCH_PALETTE[0]);
+          cardEl.addEventListener('click', function (event) {
+            selectGraphNode(node.id);
+            if (!event.target.closest('button, input, a')) {
+              cardEl.focus({ preventScroll: true });
+            }
+          });
+
+          var main = el('div', 'node-row-main');
+          if (children.length) {
+            var toggleBtn = el('button', 'btn btn-secondary node-toggle-btn' + (node.collapsed ? ' is-collapsed' : ''));
+            toggleBtn.type = 'button';
+            toggleBtn.appendChild(iconSpan(node.collapsed ? icons.chevronRight : icons.chevronDown));
+            toggleBtn.appendChild(el('span', 'toggle-label', node.collapsed ? '展开' : '收起'));
+            toggleBtn.title = node.collapsed ? '展开' : '收起';
+            toggleBtn.setAttribute('aria-expanded', node.collapsed ? 'false' : 'true');
+            toggleBtn.setAttribute('aria-label', (node.collapsed ? '展开' : '收起') + '节点：' + node.text);
+            toggleBtn.addEventListener('click', function () { toggleGraphCollapsed(node.id); });
+            main.appendChild(toggleBtn);
+          } else {
+            main.appendChild(el('span', 'node-toggle-spacer'));
+          }
+
+          var info = el('div', 'node-info has-branch-color');
+          var titleLine = el('div', 'node-title-line');
+          if (isTheme) titleLine.appendChild(el('span', 'root-tag', '主题'));
+
+          if (editingNodes[node.id]) {
+            var input = el('input', 'node-input');
+            input.type = 'text';
+            input.maxLength = 120;
+            input.id = 'node-input-' + node.id;
+            input.setAttribute('data-node-input', node.id);
+            input.setAttribute('aria-label', '编辑节点文字');
+            input.placeholder = '输入节点文字（不能为空）';
+            input.value = Object.prototype.hasOwnProperty.call(nodeDrafts, node.id) ? nodeDrafts[node.id] : node.text;
+
+            var settled = false;
+            function replaceInputWithLabel(focusLabel) {
+              if (input.parentNode) {
+                var labelBtn = buildNodeTextButton(node);
+                input.parentNode.replaceChild(labelBtn, input);
+                if (cardEl.classList) cardEl.classList.remove('is-editing');
+                if (focusLabel) labelBtn.focus();
+              }
+            }
+            function finishEditing(fromBlur) {
+              if (settled) return;
+              var text = input.value.trim();
+              if (!text) {
+                if (!fromBlur) {
+                  showToast('节点文字不能为空，请输入文字后再保存');
+                  input.classList.add('is-invalid');
+                  input.focus();
+                  return;
+                }
+                settled = true;
+                nodeDrafts[node.id] = node.text;
+                editingNodes[node.id] = false;
+                replaceInputWithLabel(false);
+                showToast('节点文字不能为空，已保留原来的文字');
+                return;
+              }
+              settled = true;
+              node.text = text;
+              nodeDrafts[node.id] = text;
+              editingNodes[node.id] = false;
+              persist(false);
+              replaceInputWithLabel(fromBlur ? false : true);
+            }
+
+            input.addEventListener('input', function (event) {
+              nodeDrafts[node.id] = event.target.value;
+              input.classList.remove('is-invalid');
+            });
+            input.addEventListener('keydown', function (event) {
+              if (event.key === 'Enter') {
+                event.preventDefault();
+                finishEditing(false);
+              } else if (event.key === 'Escape') {
+                event.preventDefault();
+                settled = true;
+                editingNodes[node.id] = false;
+                nodeDrafts[node.id] = node.text;
+                replaceInputWithLabel(true);
+              }
+            });
+            input.addEventListener('blur', function () { finishEditing(true); });
+            titleLine.appendChild(input);
+          } else {
+            titleLine.appendChild(buildNodeTextButton(node));
+          }
+          info.appendChild(titleLine);
+
+          var linksRow = el('div', 'node-links-row');
+          if (linkedCards.length) {
+            var chip = el('button', 'node-link-chip' + (openNodeLinks[node.id] ? ' is-open' : ''));
+            chip.type = 'button';
+            chip.setAttribute('aria-expanded', openNodeLinks[node.id] ? 'true' : 'false');
+            chip.appendChild(iconSpan(openNodeLinks[node.id] ? icons.chevronDown : icons.chevronRight));
+            chip.appendChild(document.createTextNode('关联 ' + linkedCards.length + ' 条批注'));
+            chip.addEventListener('click', function () {
+              openNodeLinks[node.id] = !openNodeLinks[node.id];
+              renderMindMap();
+            });
+            linksRow.appendChild(chip);
+          } else {
+            linksRow.appendChild(el('span', 'node-link-empty', '暂未关联批注'));
+          }
+          info.appendChild(linksRow);
+          main.appendChild(info);
+
+          var actions = el('div', 'node-actions');
+          var addBtn = wrapButtonTextLabel(makeButton('添加子节点', 'btn-secondary node-action-btn add-child-btn', icons.plus));
+          addBtn.title = '添加子节点';
+          addBtn.setAttribute('aria-label', '添加子节点：' + node.text);
+          addBtn.addEventListener('click', function () { addGraphChild(node.id); });
+          actions.appendChild(addBtn);
+
+          var linkBtn = wrapButtonTextLabel(makeButton('关联批注', 'btn-ghost node-action-btn link-notes-btn', icons.link));
+          linkBtn.title = '关联批注';
+          linkBtn.setAttribute('aria-label', '关联批注：' + node.text);
+          linkBtn.addEventListener('click', function () { openLinkDialog(node.id); });
+          actions.appendChild(linkBtn);
+
+          var deleteBtn = wrapButtonTextLabel(makeButton('删除', 'btn-ghost-muted node-action-btn delete-node-btn', icons.trash));
+          deleteBtn.title = '删除';
+          deleteBtn.setAttribute('aria-label', '删除节点：' + node.text + ' 及其子节点');
+          deleteBtn.addEventListener('click', function () { deleteGraphNode(node.id); });
+          actions.appendChild(deleteBtn);
+          main.appendChild(actions);
+          cardEl.appendChild(main);
+
+          if (linkedCards.length && openNodeLinks[node.id]) {
+            var summaries = el('div', 'linked-summaries');
+            linkedCards.forEach(function (linkedCard) {
+              var summaryItem = el('div', 'linked-summary-item');
+              summaryItem.dataset.linkedCard = linkedCard.id;
+              summaryItem.appendChild(el('span', 'linked-summary-meta', '摘录 #' + (state.cards.indexOf(linkedCard) + 1)));
+              summaryItem.appendChild(el('p', 'linked-summary-quote', linkedCard.quote));
+              summaryItem.appendChild(el('p', 'linked-summary-note' + (linkedCard.note.trim() ? '' : ' muted'), linkedCard.note.trim() ? '批注：' + linkedCard.note : '批注：待写批注'));
+              summaries.appendChild(summaryItem);
+            });
+            cardEl.appendChild(summaries);
+          }
+
+          return cardEl;
+        }
+
+        books.forEach(function (book) {
+          var bookEl = el('div', 'mind-book');
+          bookEl.dataset.bookId = book.id;
+
+          var header = el('div', 'mind-book-header');
+          header.style.setProperty('--node-color', branchColors[book.id] || BRANCH_PALETTE[0]);
+
+          var toggleBtn = el('button', 'btn btn-secondary node-toggle-btn' + (book.collapsed ? ' is-collapsed' : ''));
+          toggleBtn.type = 'button';
+          toggleBtn.appendChild(iconSpan(book.collapsed ? icons.chevronRight : icons.chevronDown));
+          toggleBtn.title = book.collapsed ? '展开书籍' : '收起书籍';
+          toggleBtn.setAttribute('aria-expanded', book.collapsed ? 'false' : 'true');
+          toggleBtn.setAttribute('aria-label', (book.collapsed ? '展开' : '收起') + '书籍：' + book.text);
+          toggleBtn.addEventListener('click', function () { toggleGraphCollapsed(book.id); });
+          header.appendChild(toggleBtn);
+
+          if (editingBookTitles[book.id]) {
+            var titleInput = el('input', 'mind-book-title-input');
+            titleInput.type = 'text';
+            titleInput.maxLength = 120;
+            titleInput.setAttribute('data-book-input', book.id);
+            titleInput.setAttribute('aria-label', '编辑书名');
+            titleInput.placeholder = '输入书名（不能为空）';
+            titleInput.value = Object.prototype.hasOwnProperty.call(nodeDrafts, book.id) ? nodeDrafts[book.id] : book.text;
+
+            var titleSettled = false;
+            titleInput.addEventListener('input', function () {
+              nodeDrafts[book.id] = titleInput.value;
+              titleInput.classList.remove('is-invalid');
+            });
+            titleInput.addEventListener('keydown', function (event) {
+              if (titleSettled) return;
+              if (event.key === 'Enter') {
+                event.preventDefault();
+                event.stopPropagation();
+                if (finishEditBookTitle(book.id, titleInput, 'enter')) titleSettled = true;
+              } else if (event.key === 'Escape') {
+                event.preventDefault();
+                event.stopPropagation();
+                if (finishEditBookTitle(book.id, titleInput, 'cancel')) titleSettled = true;
+              }
+            });
+            titleInput.addEventListener('blur', function () {
+              if (titleSettled) return;
+              if (finishEditBookTitle(book.id, titleInput, 'blur')) titleSettled = true;
+            });
+            header.appendChild(titleInput);
+          } else {
+            var titleEl = el('span', 'mind-book-title', formatBookTitle(book.text));
+            titleEl.title = '点击编辑书名';
+            titleEl.setAttribute('role', 'button');
+            titleEl.tabIndex = 0;
+            titleEl.addEventListener('click', function () { startEditBookTitle(book.id); });
+            titleEl.addEventListener('keydown', function (event) {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                startEditBookTitle(book.id);
+              }
+            });
+            header.appendChild(titleEl);
+          }
+
+          header.appendChild(el('span', 'mind-book-meta', getBookThemes(book.id).length + ' 个主题'));
+
+          var bookActions = el('div', 'mind-book-actions');
+          var bookAddBtn = wrapButtonTextLabel(makeButton('添加主题', 'btn-secondary node-action-btn add-child-btn', icons.plus));
+          bookAddBtn.title = '添加主题';
+          bookAddBtn.setAttribute('aria-label', '添加主题：' + book.text);
+          bookAddBtn.addEventListener('click', function () { addGraphTheme(book.id); });
+          bookActions.appendChild(bookAddBtn);
+
+          var bookLinkBtn = wrapButtonTextLabel(makeButton('关联批注', 'btn-ghost node-action-btn link-notes-btn', icons.link));
+          bookLinkBtn.title = '关联批注';
+          bookLinkBtn.setAttribute('aria-label', '关联批注：' + book.text);
+          bookLinkBtn.addEventListener('click', function () { openLinkDialog(book.id); });
+          bookActions.appendChild(bookLinkBtn);
+
+          var bookDeleteBtn = wrapButtonTextLabel(makeButton('删除', 'btn-ghost-muted node-action-btn delete-node-btn', icons.trash));
+          if (books.length <= 1) {
+            bookDeleteBtn.disabled = true;
+            bookDeleteBtn.title = '至少保留一本书';
+            bookDeleteBtn.setAttribute('aria-label', '至少保留一本书');
+          } else {
+            bookDeleteBtn.title = '删除';
+            bookDeleteBtn.setAttribute('aria-label', '删除书籍：' + book.text);
+            bookDeleteBtn.addEventListener('click', function () { deleteGraphNode(book.id); });
+          }
+          bookActions.appendChild(bookDeleteBtn);
+          header.appendChild(bookActions);
+
+          bookEl.appendChild(header);
+
+          if (book.collapsed) {
+            mindTreeEl.appendChild(bookEl);
+            return;
+          }
+
+          var canvas = el('div', 'mind-book-canvas');
+          var result = computeBookLayout(book.id, mindMeasuredHeights);
+          var bookLayout = result.layoutMap;
+          var ids = Object.keys(bookLayout);
+          var canvasH = Math.max(result.height, 120);
+
+          if (!getBookThemes(book.id).length || !ids.length) {
+            canvas.style.height = canvasH + 'px';
+            canvas.appendChild(el('div', 'mind-book-empty', '还没有主题，点击「添加主题」开始梳理'));
+          } else {
+            canvas.style.height = canvasH + 'px';
+            canvas.style.minWidth = '0';
+            var stage = el('div', 'mind-book-stage');
+            stage.style.width = result.width + 'px';
+            stage.style.height = canvasH + 'px';
+
+            var svg = document.createElementNS(SVG_NS, 'svg');
+            svg.setAttribute('class', 'mind-connectors');
+            svg.setAttribute('aria-hidden', 'true');
+            svg.setAttribute('viewBox', '0 0 ' + result.width + ' ' + canvasH);
+            svg.setAttribute('width', String(result.width));
+            svg.setAttribute('height', String(canvasH));
+            svg.style.width = result.width + 'px';
+            svg.style.height = canvasH + 'px';
+            stage.appendChild(svg);
+
+            ids.forEach(function (nodeId) {
+              var node = findGraphNode(nodeId);
+              if (!node || node.type === 'book') return;
+              var cardEl = buildNodeCard(node, book, bookLayout);
+              if (!cardEl) return;
+              stage.appendChild(cardEl);
+              cardElements.push(cardEl);
+            });
+
+            drawBookConnectors(book.id, bookLayout, svg, metrics);
+            canvas.appendChild(stage);
+          }
+
+          bookEl.appendChild(canvas);
+          mindTreeEl.appendChild(bookEl);
+        });
+
+        if (typeof window.ResizeObserver === 'function') {
+          if (!mindResizeObserver) {
+            mindResizeObserver = new window.ResizeObserver(function () {
+              if (currentView === 'mind') scheduleMindHeightCheck();
+            });
+          }
+          mindResizeObserver.disconnect();
+          cardElements.forEach(function (cardEl) { mindResizeObserver.observe(cardEl); });
+        }
+        scheduleMindHeightCheck();
+
+        if (pendingFocusNodeId) {
+          var focusId = pendingFocusNodeId;
+          var shouldSelect = pendingFocusSelect;
+          pendingFocusNodeId = null;
+          focusNodeInput(focusId, shouldSelect);
+        }
+        if (pendingFocusBookId) {
+          var focusBookId = pendingFocusBookId;
+          pendingFocusBookId = null;
+          focusBookTitleInput(focusBookId);
+        }
+      }
+
+      function renderAll() {
+        renderPendingList();
+        refreshTagUI();
+        renderNotesList();
+        renderMindMap();
+      }
+
+      function switchView(viewName, scrollTop) {
+        if (viewName !== 'write' && viewName !== 'notes' && viewName !== 'mind') return;
+        currentView = viewName;
+
+        var sections = document.querySelectorAll('[data-view]');
+        for (var i = 0; i < sections.length; i++) {
+          var isTarget = sections[i].getAttribute('data-view') === viewName;
+          sections[i].hidden = !isTarget;
+          sections[i].classList.toggle('is-view-active', isTarget);
+        }
+
+        var navBtns = document.querySelectorAll('.nav-btn[data-nav-view]');
+        for (var j = 0; j < navBtns.length; j++) {
+          var isActive = navBtns[j].getAttribute('data-nav-view') === viewName;
+          navBtns[j].classList.toggle('active', isActive);
+          if (isActive) navBtns[j].setAttribute('aria-current', 'page');
+          else navBtns[j].removeAttribute('aria-current');
+        }
+
+        if (viewName === 'write') {
+          renderPendingList();
+        } else if (viewName === 'notes') {
+          refreshTagUI();
+          renderNotesList();
+        } else {
+          renderMindMap();
+        }
+
+        if (scrollTop !== false) {
+          document.documentElement.scrollTop = 0;
+          document.body.scrollTop = 0;
+          window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        }
+      }
+
+      var navButtons = document.querySelectorAll('.nav-btn[data-nav-view]');
+      for (var n = 0; n < navButtons.length; n++) {
+        navButtons[n].addEventListener('click', (function (viewName) {
+          return function () { switchView(viewName, true); };
+        })(navButtons[n].getAttribute('data-nav-view')));
+      }
+
+      document.getElementById('pasteForm').addEventListener('submit', function (event) {
+        event.preventDefault();
+        var parts = splitParagraphs(pasteInputEl.value);
+        if (!parts.length) {
+          showToast('请先粘贴要加入的原文段落');
+          pasteInputEl.focus();
+          return;
+        }
+        var now = Date.now();
+        var maxOrder = -1;
+        state.cards.forEach(function (card) {
+          if (typeof card.order === 'number' && isFinite(card.order) && card.order > maxOrder) maxOrder = card.order;
+        });
+        parts.forEach(function (text, index) {
+          state.cards.push({
+            id: makeId('c'),
+            paragraphId: '',
+            quote: text,
+            note: '',
+            book: '',
+            chapter: '',
+            page: '',
+            paragraph: '',
+            tags: [],
+            order: maxOrder + 1 + index,
+            createdAt: now + index,
+            updatedAt: now + index
+          });
+        });
+        pasteInputEl.value = '';
+        persist(true);
+        renderAll();
+        showToast('已添加 ' + parts.length + ' 条待批注');
+      });
+
+      function resetWorkspaceDrafts() {
+        selectedNodeId = null;
+        Object.keys(editingCards).forEach(function (k) { delete editingCards[k]; });
+        Object.keys(draftNotes).forEach(function (k) { delete draftNotes[k]; });
+        Object.keys(draftMeta).forEach(function (k) { delete draftMeta[k]; });
+        Object.keys(editingQuotes).forEach(function (k) { delete editingQuotes[k]; });
+        Object.keys(draftQuotes).forEach(function (k) { delete draftQuotes[k]; });
+        Object.keys(editingNodes).forEach(function (k) { delete editingNodes[k]; });
+        Object.keys(editingBookTitles).forEach(function (k) { delete editingBookTitles[k]; });
+        Object.keys(nodeDrafts).forEach(function (k) { delete nodeDrafts[k]; });
+        closeLinkDialog();
+      }
+
+      function resetNotesFiltersState() {
+        noteSearchQuery = '';
+        noteSearchInputEl.value = '';
+        activeTagFilters = [];
+        editingTagName = null;
+        editingTagDraft = '';
+      }
+
+      noteSearchInputEl.addEventListener('input', function () {
+        noteSearchQuery = noteSearchInputEl.value;
+        if (noteSearchQuery.trim()) expandAllNoteGroupsInMemory();
+        clearSearchBtnEl.hidden = !noteSearchQuery.length;
+        renderNotesListPreservingScroll();
+      });
+
+      clearSearchBtnEl.addEventListener('click', function () {
+        noteSearchQuery = '';
+        noteSearchInputEl.value = '';
+        clearSearchBtnEl.hidden = true;
+        renderNotesListPreservingScroll();
+        noteSearchInputEl.focus({ preventScroll: true });
+      });
+
+      clearTagFilterBtnEl.addEventListener('click', function () {
+        activeTagFilters = [];
+        renderTagFilterUI();
+        renderNotesListPreservingScroll();
+      });
+
+      tagManageToggleBtnEl.addEventListener('click', function () {
+        tagManagerOpen = !tagManagerOpen;
+        editingTagName = null;
+        editingTagDraft = '';
+        renderTagManager();
+      });
+
+      closeDemoBannerBtn.addEventListener('click', function () {
+        demoBannerVisible = false;
+        renderDemoBanner();
+      });
+
+      clearDataBtn.addEventListener('click', function () {
+        if (!window.confirm('确定清空所有原文、批注和导图吗？此操作不可恢复。')) return;
+        resetWorkspaceDrafts();
+        resetNotesFiltersState();
+        state.cards = [];
+        state.graph = createDefaultGraph();
+        demoBannerVisible = false;
+        persist(false);
+        renderAll();
+        renderDemoBanner();
+        showToast('已清空数据');
+      });
+
+      restoreDemoBtn.addEventListener('click', function () {
+        if (!window.confirm('确定用演示数据覆盖当前内容吗？')) return;
+        var demo = buildDemoData();
+        resetWorkspaceDrafts();
+        resetNotesFiltersState();
+        state.cards = demo.cards;
+        state.graph = demo.graph;
+        state.cards.forEach(function (card) {
+          draftNotes[card.id] = card.note;
+        });
+        demoBannerVisible = true;
+        persist(false);
+        renderAll();
+        renderDemoBanner();
+        showToast('已恢复演示数据');
+      });
+
+      function validateImportedData(parsed) {
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          return { ok: false, reason: '文件内容不是有效的 JSON 对象' };
+        }
+
+        var rawCards = [];
+        var rawGraphNodes;
+        if (parsed.version === STORAGE_VERSION) {
+          if (!Array.isArray(parsed.cards)) {
+            return { ok: false, reason: '缺少 cards 数组' };
+          }
+          rawCards = parsed.cards;
+          rawGraphNodes = parsed.graph;
+        } else {
+          var migrated;
+          try {
+            migrated = migrateLegacyData(parsed);
+          } catch (err) {
+            return { ok: false, reason: '旧版数据迁移失败：' + (err && err.message ? err.message : '结构异常') };
+          }
+          if (!migrated || !Array.isArray(migrated.cards) || !Array.isArray(migrated.graph)) {
+            return { ok: false, reason: '旧数据迁移后结构不完整（cards 或 graph 不是数组）' };
+          }
+          rawCards = migrated.cards;
+          rawGraphNodes = typeof parsed.graph !== 'undefined' ? parsed.graph : migrated.graph;
+        }
+
+        var textFields = ['note', 'book', 'chapter', 'page', 'paragraph', 'paragraphId'];
+        var seenIds = {};
+        var normalizedCards = [];
+        for (var i = 0; i < rawCards.length; i++) {
+          var item = rawCards[i];
+          if (!item || typeof item !== 'object' || Array.isArray(item) || typeof item.id !== 'string' || !item.id.trim() || typeof item.quote !== 'string') {
+            return { ok: false, reason: '第 ' + (i + 1) + ' 条卡片缺少 id 或 quote' };
+          }
+          if (seenIds[item.id]) continue;
+          for (var f = 0; f < textFields.length; f++) {
+            var field = textFields[f];
+            if (item[field] !== undefined && item[field] !== null && typeof item[field] !== 'string') {
+              return { ok: false, reason: '第 ' + (i + 1) + ' 条卡片的 ' + field + ' 字段应为文本' };
+            }
+          }
+          if (item.tags !== undefined && item.tags !== null && !Array.isArray(item.tags)) {
+            return { ok: false, reason: '第 ' + (i + 1) + ' 条卡片的 tags 字段应为数组' };
+          }
+
+          var created = Number(item.createdAt);
+          if (!isFinite(created) || created <= 0) created = Date.now() - (rawCards.length - i) * 1000;
+          var updated = Number(item.updatedAt);
+          if (!isFinite(updated) || updated <= 0) updated = created;
+
+          seenIds[item.id] = true;
+          normalizedCards.push({
+            id: item.id,
+            paragraphId: typeof item.paragraphId === 'string' ? item.paragraphId : '',
+            quote: item.quote,
+            note: typeof item.note === 'string' ? item.note : '',
+            book: typeof item.book === 'string' ? item.book : '',
+            chapter: typeof item.chapter === 'string' ? item.chapter : '',
+            page: typeof item.page === 'string' ? item.page : '',
+            paragraph: typeof item.paragraph === 'string' ? item.paragraph : '',
+            tags: normalizeTags(item.tags),
+            order: (typeof item.order === 'number' && isFinite(item.order)) ? item.order : i,
+            createdAt: created,
+            updatedAt: updated
+          });
+        }
+
+        var graphCheck = validateAndCleanGraphNodes(rawGraphNodes, normalizedCards);
+        if (!graphCheck.ok) return graphCheck;
+        return { ok: true, cards: normalizedCards, graph: graphCheck.graph };
+      }
+
+      function validateAndCleanGraphNodes(rawGraphNodes, cards) {
+        if (typeof rawGraphNodes === 'undefined' || rawGraphNodes === null) {
+          return { ok: true, graph: normalizeGraph(createDefaultGraph()) };
+        }
+        if (!Array.isArray(rawGraphNodes)) {
+          return { ok: false, reason: 'graph 字段必须是数组' };
+        }
+
+        var validCardIds = {};
+        cards.forEach(function (card) { validCardIds[card.id] = true; });
+        var seenNodeIds = {};
+        var cleanNodes = [];
+        for (var i = 0; i < rawGraphNodes.length; i++) {
+          var node = rawGraphNodes[i];
+          if (!node || typeof node !== 'object' || Array.isArray(node)) {
+            return { ok: false, reason: '第 ' + (i + 1) + ' 个导图节点结构不正确（应为对象）' };
+          }
+          if (typeof node.id !== 'string' || !node.id.trim()) {
+            return { ok: false, reason: '第 ' + (i + 1) + ' 个导图节点缺少有效的 id' };
+          }
+          if (node.text !== undefined && node.text !== null && typeof node.text !== 'string') {
+            return { ok: false, reason: '第 ' + (i + 1) + ' 个导图节点的 text 字段应为文本' };
+          }
+          if (seenNodeIds[node.id]) continue;
+          seenNodeIds[node.id] = true;
+
+          var links = [];
+          if (Array.isArray(node.linkedCardIds)) {
+            node.linkedCardIds.forEach(function (cardId) {
+              if (typeof cardId === 'string' && validCardIds[cardId] && links.indexOf(cardId) === -1) {
+                links.push(cardId);
+              }
+            });
+          }
+
+          var cleaned = {
+            id: node.id,
+            parentId: (typeof node.parentId === 'string' && node.parentId) ? node.parentId : null,
+            text: (typeof node.text === 'string' && node.text.trim()) ? node.text.trim() : '未命名节点',
+            collapsed: Boolean(node.collapsed),
+            linkedCardIds: links
+          };
+          if (node.type === 'book') cleaned.type = 'book';
+          cleanNodes.push(cleaned);
+        }
+
+        return { ok: true, graph: normalizeGraph(cleanNodes) };
+      }
+
+      function exportJsonData() {
+        try {
+          var payload = {
+            version: 2,
+            exportedAt: new Date().toISOString(),
+            cards: state.cards,
+            graph: state.graph
+          };
+          var blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+          var now = new Date();
+          var month = String(now.getMonth() + 1).padStart(2, '0');
+          var day = String(now.getDate()).padStart(2, '0');
+          var filename = 'shiju-reading-notes-' + now.getFullYear() + '-' + month + '-' + day + '.json';
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement('a');
+          link.href = url;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          showToast('已导出 JSON 文件');
+        } catch (err) {
+          showToast('导出失败：' + (err && err.message ? err.message : '无法生成下载文件'));
+        }
+      }
+
+      exportJsonBtn.addEventListener('click', exportJsonData);
+
+      importJsonBtn.addEventListener('click', function () {
+        importJsonInput.value = '';
+        importJsonInput.click();
+      });
+
+      importJsonInput.addEventListener('change', function () {
+        var file = importJsonInput.files && importJsonInput.files[0];
+        if (!file) {
+          importJsonInput.value = '';
+          return;
+        }
+
+        var backupCards = state.cards;
+        var backupGraph = state.graph;
+        var backupSortMode = state.sortMode;
+        var backupBannerVisible = demoBannerVisible;
+        function restoreBackup() {
+          state.cards = backupCards;
+          state.graph = backupGraph;
+          state.sortMode = backupSortMode;
+        }
+
+        var reader = new FileReader();
+        reader.onerror = function () {
+          restoreBackup();
+          importJsonInput.value = '';
+          showToast('导入失败：文件读取失败');
+        };
+        reader.onload = function () {
+          var parsed;
+          try {
+            parsed = JSON.parse(String(reader.result || ''));
+          } catch (err) {
+            restoreBackup();
+            importJsonInput.value = '';
+            showToast('导入失败：文件不是有效的 JSON');
+            return;
+          }
+
+          var validated;
+          try {
+            validated = validateImportedData(parsed);
+          } catch (err) {
+            restoreBackup();
+            importJsonInput.value = '';
+            showToast('导入失败：数据校验出错（' + (err && err.message ? err.message : '未知错误') + '）');
+            return;
+          }
+
+          if (!validated.ok) {
+            restoreBackup();
+            importJsonInput.value = '';
+            showToast('导入失败：' + validated.reason);
+            return;
+          }
+
+          if (!window.confirm('导入会覆盖当前所有原文、批注和导图，确定继续吗？')) {
+            restoreBackup();
+            importJsonInput.value = '';
+            return;
+          }
+
+          try {
+            state.cards = validated.cards;
+            state.graph = validated.graph;
+            resetWorkspaceDrafts();
+            state.cards.forEach(function (card) {
+              draftNotes[card.id] = card.note;
+            });
+            noteSearchQuery = '';
+            noteSearchInputEl.value = '';
+            activeTagFilters = [];
+            demoBannerVisible = false;
+            if (!persist(true)) throw new Error('浏览器本地存储写入失败，已回滚为原数据');
+            renderAll();
+            renderDemoBanner();
+            showToast('已导入 ' + state.cards.length + ' 条批注、' + getGraphBooks().length + ' 本书');
+          } catch (err) {
+            restoreBackup();
+            demoBannerVisible = backupBannerVisible;
+            try { persist(false); } catch (persistErr) {}
+            renderAll();
+            renderDemoBanner();
+            showToast('导入失败：' + (err && err.message ? err.message : '保存数据失败'));
+          }
+          importJsonInput.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('addRootNodeBtn').addEventListener('click', addGraphBook);
+      document.getElementById('collapseAllNodesBtn').addEventListener('click', function () { setAllGraphCollapsed(true); });
+      document.getElementById('expandAllNodesBtn').addEventListener('click', function () { setAllGraphCollapsed(false); });
+
+      mindTreeEl.addEventListener('click', function (event) {
+        if (event.target === mindTreeEl || event.target.closest('svg.mind-connectors')) {
+          selectGraphNode(null);
+          return;
+        }
+        if (event.target.closest('.node-card') || event.target.closest('button, input')) return;
+        if (event.target.closest('.mind-book-canvas') || event.target.closest('.mind-book-header') || event.target.closest('.mind-book')) {
+          selectGraphNode(null);
+        }
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+          if (currentView === 'mind' && selectedNodeId) selectGraphNode(null);
+          return;
+        }
+        if (currentView !== 'mind' || !selectedNodeId || linkDialogEl.open) return;
+        var tag = event.target && event.target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (event.target && event.target.isContentEditable)) return;
+        if (event.target && event.target.closest && event.target.closest('.node-actions, .mind-book-actions')) return;
+
+        var node = findGraphNode(selectedNodeId);
+        if (!node) { selectedNodeId = null; return; }
+
+        if (node.type === 'book') {
+          if (event.key === 'Tab') {
+            event.preventDefault();
+            addGraphTheme(node.id);
+          } else if (event.key === 'Enter') {
+            event.preventDefault();
+          } else if (event.key === 'Delete') {
+            event.preventDefault();
+            var bookTargetId = node.id;
+            deleteGraphNode(bookTargetId);
+            if (!findGraphNode(bookTargetId)) renderMindMap();
+          }
+          return;
+        }
+
+        if (event.key === 'Tab') {
+          event.preventDefault();
+          addGraphChild(node.id);
+        } else if (event.key === 'Enter') {
+          if (tag === 'BUTTON') return;
+          event.preventDefault();
+          if (node.parentId !== null) addGraphSibling(node.id);
+        } else if (event.key === 'Delete') {
+          event.preventDefault();
+          var targetId = node.id;
+          deleteGraphNode(targetId);
+          if (!findGraphNode(targetId)) renderMindMap();
+        }
+      });
+
+      window.addEventListener('resize', function () {
+        if (currentView === 'mind') {
+          if (!mindResizeFrame) {
+            mindResizeFrame = window.requestAnimationFrame(function () {
+              mindResizeFrame = null;
+              refreshMindLayoutFromDom();
+            });
+          }
+          return;
+        }
+        if (currentView !== 'write' && currentView !== 'notes') return;
+        if (Math.abs(window.innerWidth - lastFoldWidth) < 4) return;
+        window.clearTimeout(foldResizeTimer);
+        foldResizeTimer = window.setTimeout(function () {
+          var active = document.activeElement;
+          if (active && (active.tagName === 'TEXTAREA' || active.classList.contains('node-input'))) return;
+          lastFoldWidth = window.innerWidth;
+          if (currentView === 'write') renderPendingList();
+          else renderNotesList();
+        }, 200);
+      });
+
+      document.getElementById('closeLinkDialogBtn').addEventListener('click', closeLinkDialog);
+      document.getElementById('cancelLinkDialogBtn').addEventListener('click', closeLinkDialog);
+      document.getElementById('saveLinkDialogBtn').addEventListener('click', saveLinkDialog);
+      linkDialogEl.addEventListener('close', function () { linkDialogNodeId = null; });
+      linkDialogEl.addEventListener('click', function (event) {
+        if (event.target !== linkDialogEl) return;
+        var rect = linkDialogEl.getBoundingClientRect();
+        var inside = event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
+        if (!inside) closeLinkDialog();
+      });
+
+      window.addEventListener('storage', function (event) {
+        if (event.key === STORAGE_KEY) {
+          Object.keys(editingCards).forEach(function (k) { delete editingCards[k]; });
+          Object.keys(draftNotes).forEach(function (k) { delete draftNotes[k]; });
+          Object.keys(draftMeta).forEach(function (k) { delete draftMeta[k]; });
+          Object.keys(editingQuotes).forEach(function (k) { delete editingQuotes[k]; });
+          Object.keys(draftQuotes).forEach(function (k) { delete draftQuotes[k]; });
+          Object.keys(editingNodes).forEach(function (k) { delete editingNodes[k]; });
+          Object.keys(editingBookTitles).forEach(function (k) { delete editingBookTitles[k]; });
+          Object.keys(nodeDrafts).forEach(function (k) { delete nodeDrafts[k]; });
+          closeLinkDialog();
+          load();
+          renderAll();
+          showToast('已同步其他标签页中的修改');
+        }
+      });
+
+      load();
+      renderAll();
+      switchView('write', false);
+    })();
+  </script>
+</body>
+</html>
